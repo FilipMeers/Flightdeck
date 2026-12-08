@@ -2,19 +2,66 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Flight Deck — Weight &amp; Balance, Vlucht &amp; Hobbs &amp; Vluchtregister</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
     }
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
+
+    /* Voorkomt dat invulvelden in iOS/iPadOS Safari buiten hun grid-kolom duwen bij 90° rotatie */
+    input, select, textarea {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    /* Fix voor brede native date/time pickers + voorkomt auto-zoom op iPhone (min. 16px) */
+    input[type="date"],
+    input[type="time"],
+    input[type="number"],
+    input[type="text"],
+    select {
+      -webkit-appearance: none;
+      appearance: none;
+      min-height: 2.65rem;
+      line-height: 1.35rem;
+      font-size: 16px;
+    }
+
+    @media (min-width: 640px) {
+      input[type="date"],
+      input[type="time"],
+      input[type="number"],
+      input[type="text"],
+      select {
+        min-height: 2.5rem;
+        line-height: 1.25rem;
+        font-size: 0.875rem;
+      }
+    }
+
+    /* Zorg dat grid- en flex-kinderen altijd mogen krimpen */
+    .grid > div,
+    .flex > div {
+      min-width: 0;
+    }
+
     @media print {
       .no-print {
         display: none !important;
@@ -30,34 +77,34 @@
 </head>
 <body class="bg-slate-100 text-slate-900 min-h-screen antialiased selection:bg-sky-200 selection:text-sky-950">
 
-  <!-- Bovenste balk met titel, live UTC-klok en 3 hoofdtabbladen -->
+  <!-- Bovenste balk met titel, live UTC-klok en hoofdtabbladen -->
   <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md border-b border-slate-800 no-print">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300 font-bold text-lg">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 shrink-0 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300 font-bold text-lg">
           ✈
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Flight Deck</h1>
-          <p class="text-xs text-slate-400">Weight &amp; Balance &bull; Vlucht &amp; Hobbs (UTC) &bull; Vluchtregister</p>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Flight Deck</h1>
+          <p class="text-xs text-slate-400 truncate">Weight &amp; Balance &bull; Vlucht &amp; Hobbs (UTC) &bull; Vluchtregister</p>
         </div>
       </div>
 
       <!-- Live UTC-klok in de header -->
-      <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+      <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl text-xs sm:text-sm shrink-0">
         <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
         <span class="text-slate-400 font-medium">Actuele UTC:</span>
         <span id="header-utc-clock" class="font-mono font-bold text-sky-300 tabular-nums">--:--:-- UTC</span>
       </div>
     </div>
 
-    <!-- Drie aparte hoofdtabbladen -->
+    <!-- Hoofdtabbladen -->
     <nav class="max-w-6xl mx-auto px-4 flex gap-2 overflow-x-auto" aria-label="Hoofdnavigatie">
       <button
         type="button"
         id="tab-btn-wb"
         onclick="switchMainTab('wb')"
-        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 bg-slate-800 text-white border-sky-400 whitespace-nowrap"
+        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 bg-slate-800 text-white border-sky-400 whitespace-nowrap shrink-0"
       >
         <span>1. Weight &amp; Balance</span>
       </button>
@@ -65,7 +112,7 @@
         type="button"
         id="tab-btn-flight"
         onclick="switchMainTab('flight')"
-        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 text-slate-400 hover:text-white border-transparent whitespace-nowrap"
+        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 text-slate-400 hover:text-white border-transparent whitespace-nowrap shrink-0"
       >
         <span>2. Vlucht &amp; Hobbs</span>
         <span id="active-tab-dot" class="hidden w-2 h-2 rounded-full bg-amber-400"></span>
@@ -74,7 +121,7 @@
         type="button"
         id="tab-btn-logbook"
         onclick="switchMainTab('logbook')"
-        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 text-slate-400 hover:text-white border-transparent whitespace-nowrap"
+        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 text-slate-400 hover:text-white border-transparent whitespace-nowrap shrink-0"
       >
         <span>3. Vluchtregister</span>
         <span id="logbook-count-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-700 text-slate-200 font-semibold tabular-nums">0</span>
@@ -83,7 +130,7 @@
         type="button"
         id="tab-btn-invoice"
         onclick="switchMainTab('invoice')"
-        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 text-slate-400 hover:text-white border-transparent whitespace-nowrap"
+        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 text-slate-400 hover:text-white border-transparent whitespace-nowrap shrink-0"
       >
         <span>4. Openstaande Factuur</span>
         <span id="invoice-open-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 font-semibold tabular-nums">€ 0,00</span>
@@ -98,9 +145,9 @@
 
     <!-- ==================== TABBLAD 1: WEIGHT & BALANCE ==================== -->
     <section id="view-wb" class="space-y-6">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
-          <div>
+          <div class="min-w-0">
             <h2 class="text-lg font-bold text-slate-900">Weight &amp; Balance / Loadsheet</h2>
             <p class="text-xs sm:text-sm text-slate-500">Berekening van verkeerslast, ZFW, TOW en landingsgewicht (LW) met zwaartepuntcontrole.</p>
           </div>
@@ -148,63 +195,63 @@
         </div>
 
         <!-- Vluchtgegevens voor Loadsheet & overdracht naar Tab 2 -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-4">
-          <div>
-            <label for="wb-reg" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Registratie</label>
-            <input type="text" id="wb-reg" value="OO-NTB" oninput="this.value=this.value.toUpperCase(); calculateWB();" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 mb-4">
+          <div class="min-w-0">
+            <label for="wb-reg" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Registratie</label>
+            <input type="text" id="wb-reg" value="OO-NTB" oninput="this.value=this.value.toUpperCase(); calculateWB();" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
-          <div>
-            <label for="wb-date" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Datum</label>
-            <input type="date" id="wb-date" onchange="calculateWB()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <div class="min-w-0">
+            <label for="wb-date" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Datum</label>
+            <input type="date" id="wb-date" onchange="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
-          <div>
-            <label for="wb-checked-by" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Gecontroleerd door</label>
-            <input type="text" id="wb-checked-by" value="Filip Meers" oninput="calculateWB()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <div class="min-w-0">
+            <label for="wb-checked-by" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Gecontroleerd door</label>
+            <input type="text" id="wb-checked-by" value="Filip Meers" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
-          <div>
-            <label for="wb-from" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Vertrek (From)</label>
-            <input type="text" id="wb-from" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase(); calculateWB();" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <div class="min-w-0">
+            <label for="wb-from" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Vertrek (From)</label>
+            <input type="text" id="wb-from" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase(); calculateWB();" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
-          <div>
-            <label for="wb-to" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Aankomst (To)</label>
-            <input type="text" id="wb-to" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase(); calculateWB();" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <div class="min-w-0">
+            <label for="wb-to" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Aankomst (To)</label>
+            <input type="text" id="wb-to" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase(); calculateWB();" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
         </div>
 
         <!-- Belading & Brandstof -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-4">
-          <div>
-            <label for="wb-w-pilot" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Piloot (kg)</label>
-            <input type="number" step="0.5" min="0" id="wb-w-pilot" value="80" oninput="calculateWB()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4 mb-4">
+          <div class="min-w-0">
+            <label for="wb-w-pilot" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Piloot (kg)</label>
+            <input type="number" step="0.5" min="0" id="wb-w-pilot" value="80" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
-          <div>
-            <label id="wb-lbl-front" for="wb-w-front" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Voorpassagier (kg)</label>
-            <input type="number" step="0.5" min="0" id="wb-w-front" value="75" oninput="calculateWB()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <div class="min-w-0">
+            <label id="wb-lbl-front" for="wb-w-front" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Voorpassagier (kg)</label>
+            <input type="number" step="0.5" min="0" id="wb-w-front" value="75" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
-          <div id="wb-rear-wrap">
-            <label for="wb-w-rear" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Achterbank (kg)</label>
-            <input type="number" step="0.5" min="0" id="wb-w-rear" value="0" oninput="calculateWB()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <div id="wb-rear-wrap" class="min-w-0">
+            <label for="wb-w-rear" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Achterbank (kg)</label>
+            <input type="number" step="0.5" min="0" id="wb-w-rear" value="0" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
-          <div>
-            <label for="wb-w-bag" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Bagage (kg)</label>
-            <input type="number" step="0.5" min="0" id="wb-w-bag" value="10" oninput="calculateWB()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <div class="min-w-0">
+            <label for="wb-w-bag" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Bagage (kg)</label>
+            <input type="number" step="0.5" min="0" id="wb-w-bag" value="10" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
-          <div>
-            <label id="wb-lbl-fuel" for="wb-fuel-l" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Brandstof start (L — max 110 L)</label>
-            <input type="number" step="1" min="0" id="wb-fuel-l" value="110" oninput="calculateWB()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <div class="min-w-0">
+            <label id="wb-lbl-fuel" for="wb-fuel-l" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Brandstof (L — max 110)</label>
+            <input type="number" step="1" min="0" id="wb-fuel-l" value="110" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
-          <div>
-            <label for="wb-trip-hours" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Geplande duur (dec. u)</label>
-            <input type="number" step="0.1" min="0" id="wb-trip-hours" value="1.1" oninput="calculateWB()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <div class="min-w-0">
+            <label for="wb-trip-hours" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Geplande duur (u)</label>
+            <input type="number" step="0.1" min="0" id="wb-trip-hours" value="1.1" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-          <div class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4">
+          <div class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs">
             <span class="font-semibold text-slate-600 uppercase">Verbruiksnorm:</span>
             <span id="wb-burn-norm" class="font-mono font-bold text-slate-800">25 kg/u (0.72 kg/L)</span>
           </div>
-          <div class="px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50 flex items-center justify-between text-xs">
+          <div class="px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50 flex items-center justify-between gap-2 text-xs">
             <span class="font-semibold text-sky-900 uppercase">Geplande duur (HH:MM / u):</span>
             <span id="wb-duration-display" class="font-mono font-bold text-sky-950 tabular-nums">01:06 (1.10 u)</span>
           </div>
@@ -243,9 +290,9 @@
       <!-- Actieve vlucht banner wanneer een vlucht gestart is -->
       <div id="active-flight-card" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 sm:p-5 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <span class="w-3 h-3 rounded-full bg-amber-500 animate-ping"></span>
-            <div>
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-3 h-3 shrink-0 rounded-full bg-amber-500 animate-ping"></span>
+            <div class="min-w-0">
               <div class="text-xs font-bold uppercase tracking-wider text-amber-800">Vlucht actief — starttijd vergrendeld</div>
               <div id="active-flight-reg" class="text-base font-extrabold text-slate-900">OO-NTB (DR400)</div>
               <div id="active-flight-info" class="text-xs text-slate-700 mt-0.5">Gestart om --:-- UTC</div>
@@ -254,7 +301,7 @@
           <button
             type="button"
             onclick="cancelActiveFlight()"
-            class="px-3.5 py-2 rounded-xl border border-amber-400 bg-white hover:bg-amber-100 text-xs font-bold text-amber-900 transition cursor-pointer"
+            class="px-3.5 py-2 rounded-xl border border-amber-400 bg-white hover:bg-amber-100 text-xs font-bold text-amber-900 transition cursor-pointer shrink-0"
           >
             Annuleer actieve vlucht
           </button>
@@ -262,9 +309,9 @@
       </div>
 
       <!-- Hoofdkaart Vlucht & Hobbs registratie -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
-          <div>
+          <div class="min-w-0">
             <h2 class="text-lg font-bold text-slate-900">Vlucht &amp; Hobbs (UTC)</h2>
             <p class="text-xs sm:text-sm text-slate-500">De starttijd volgt de actuele UTC-tijd tot u op <strong>Start vlucht</strong> drukt. De Hobbs-stand berekent de vluchtduur en wordt niet opgeslagen in het vluchtregister.</p>
           </div>
@@ -283,57 +330,57 @@
         </div>
 
         <!-- Rij 1: Datum, Toestel, Registratie, Vertrek & Aankomst plaats -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-5">
-          <div>
-            <label for="flight-date" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Datum (UTC)</label>
-            <input type="date" id="flight-date" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 mb-5">
+          <div class="min-w-0">
+            <label for="flight-date" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Datum (UTC)</label>
+            <input type="date" id="flight-date" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
-          <div>
-            <label for="flight-ac-type" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Vliegtuigtype</label>
-            <input type="text" id="flight-ac-type" value="DR400" list="aircraft-type-list" oninput="this.value=this.value.toUpperCase(); handleFlightAircraftChange();" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <div class="min-w-0">
+            <label for="flight-ac-type" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Vliegtuigtype</label>
+            <input type="text" id="flight-ac-type" value="DR400" list="aircraft-type-list" oninput="this.value=this.value.toUpperCase(); handleFlightAircraftChange();" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 font-mono uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
-          <div>
-            <label for="flight-reg" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Registratie</label>
-            <input type="text" id="flight-reg" value="OO-NTB" oninput="this.value=this.value.toUpperCase()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <div class="min-w-0">
+            <label for="flight-reg" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Registratie</label>
+            <input type="text" id="flight-reg" value="OO-NTB" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 font-mono font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
-          <div>
-            <label for="flight-dep-place" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Vertrek (ICAO)</label>
-            <input type="text" id="flight-dep-place" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <div class="min-w-0">
+            <label for="flight-dep-place" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Vertrek (ICAO)</label>
+            <input type="text" id="flight-dep-place" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 font-mono uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
-          <div>
-            <label for="flight-arr-place" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Aankomst (ICAO)</label>
-            <input type="text" id="flight-arr-place" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <div class="min-w-0">
+            <label for="flight-arr-place" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Aankomst (ICAO)</label>
+            <input type="text" id="flight-arr-place" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 font-mono uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
         </div>
 
         <!-- Rij 2: UTC Start/Eind & Hobbs Start/Eind -->
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 mb-5">
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label for="flight-dep-utc" class="block text-xs font-semibold uppercase text-slate-700">Starttijd (UTC)</label>
-                <button type="button" onclick="resetStartTimeToLiveUTC()" class="text-[11px] text-sky-600 hover:underline font-semibold cursor-pointer">Live UTC</button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 items-end">
+            <div class="min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="flight-dep-utc" class="block text-xs font-semibold uppercase text-slate-700 truncate">Starttijd (UTC)</label>
+                <button type="button" onclick="resetStartTimeToLiveUTC()" class="text-[11px] text-sky-600 hover:underline font-semibold cursor-pointer shrink-0">Live UTC</button>
               </div>
-              <input type="time" id="flight-dep-utc" oninput="handleManualStartTimeEdit()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-sky-500 tabular-nums">
+              <input type="time" id="flight-dep-utc" oninput="handleManualStartTimeEdit()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-sky-500 tabular-nums">
             </div>
 
-            <div>
-              <label for="hobbs-start" class="block text-xs font-semibold uppercase text-slate-700 mb-1">Hobbs beginstand</label>
-              <input type="number" step="0.1" min="0" id="hobbs-start" placeholder="bv. 1245.2" oninput="recalculateFlightDurationPreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500 tabular-nums">
+            <div class="min-w-0">
+              <label for="hobbs-start" class="block text-xs font-semibold uppercase text-slate-700 mb-1 truncate">Hobbs beginstand</label>
+              <input type="number" step="0.1" min="0" id="hobbs-start" placeholder="bv. 1245.2" oninput="recalculateFlightDurationPreview()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-sky-500 tabular-nums">
             </div>
 
-            <div>
-              <label for="hobbs-end" class="block text-xs font-semibold uppercase text-slate-700 mb-1">Hobbs eindstand</label>
-              <input type="number" step="0.1" min="0" id="hobbs-end" placeholder="bv. 1246.1" oninput="recalculateFlightDurationPreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500 tabular-nums">
+            <div class="min-w-0">
+              <label for="hobbs-end" class="block text-xs font-semibold uppercase text-slate-700 mb-1 truncate">Hobbs eindstand</label>
+              <input type="number" step="0.1" min="0" id="hobbs-end" placeholder="bv. 1246.1" oninput="recalculateFlightDurationPreview()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-sky-500 tabular-nums">
             </div>
 
-            <div>
-              <label for="flight-arr-utc" class="block text-xs font-semibold uppercase text-slate-700 mb-1">Aankomsttijd (UTC)</label>
-              <input type="time" id="flight-arr-utc" oninput="recalculateFlightDurationPreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-sky-500 tabular-nums">
+            <div class="min-w-0">
+              <label for="flight-arr-utc" class="block text-xs font-semibold uppercase text-slate-700 mb-1 truncate">Aankomsttijd (UTC)</label>
+              <input type="time" id="flight-arr-utc" oninput="recalculateFlightDurationPreview()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-sky-500 tabular-nums">
             </div>
 
-            <div class="bg-sky-900 text-white rounded-xl px-4 py-2.5 flex flex-col justify-center">
-              <span class="text-[11px] uppercase tracking-wider text-sky-200 font-semibold">Vluchtduur (Hobbs / UTC)</span>
+            <div class="min-w-0 sm:col-span-2 lg:col-span-2 xl:col-span-1 bg-sky-900 text-white rounded-xl px-4 py-2.5 flex flex-col justify-center">
+              <span class="text-[11px] uppercase tracking-wider text-sky-200 font-semibold truncate">Vluchtduur (Hobbs / UTC)</span>
               <div class="flex items-baseline justify-between gap-2 mt-0.5">
                 <span id="calculated-duration-preview" class="text-lg font-mono font-extrabold tabular-nums">00:00</span>
                 <span id="hobbs-delta-preview" class="text-xs font-mono text-sky-300 tabular-nums">— u</span>
@@ -343,31 +390,31 @@
         </div>
 
         <!-- Rij 3: Piloot, Rol (PIC/DUAL), Landingen, Opmerkingen -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
-          <div>
-            <label for="flight-pic-name" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Naam(en) PIC / Instructeur</label>
-            <input type="text" id="flight-pic-name" value="Filip Meers" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
+          <div class="min-w-0">
+            <label for="flight-pic-name" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Naam(en) PIC / Instructeur</label>
+            <input type="text" id="flight-pic-name" value="Filip Meers" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
-          <div>
-            <label for="flight-role" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Functie (PIC / DUAL)</label>
-            <select id="flight-role" onchange="recalculateFlightDurationPreview()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <div class="min-w-0">
+            <label for="flight-role" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Functie (PIC / DUAL)</label>
+            <select id="flight-role" onchange="recalculateFlightDurationPreview()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
               <option value="PIC">PIC (Pilot in Command)</option>
               <option value="DUAL">DUAL (Instructie)</option>
             </select>
           </div>
-          <div>
-            <label for="flight-landings" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Aantal landingen</label>
-            <input type="number" min="1" step="1" id="flight-landings" value="1" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <div class="min-w-0">
+            <label for="flight-landings" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Aantal landingen</label>
+            <input type="number" min="1" step="1" id="flight-landings" value="1" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
-          <div>
-            <label for="flight-remarks" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Opmerkingen</label>
-            <input type="text" id="flight-remarks" placeholder="bv. Circuits / Navigatie" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500">
+          <div class="min-w-0">
+            <label for="flight-remarks" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Opmerkingen</label>
+            <input type="text" id="flight-remarks" placeholder="bv. Circuits / Navigatie" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500">
           </div>
         </div>
 
         <!-- Samenvatting PIC/DUAL & Opslaan knop -->
         <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-100">
-          <div class="flex items-center gap-4 text-xs sm:text-sm text-slate-600 tabular-nums">
+          <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-slate-600 tabular-nums">
             <span>PIC tijd: <strong id="preview-pic-time" class="font-mono text-slate-900">00:00</strong></span>
             <span>&bull;</span>
             <span>DUAL tijd: <strong id="preview-dual-time" class="font-mono text-slate-900">00:00</strong></span>
@@ -389,7 +436,7 @@
     <section id="view-logbook" class="hidden space-y-6">
 
       <!-- Samenvattingskaarten -->
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
           <div class="text-xs font-semibold uppercase text-slate-500">Totale vliegtijd</div>
           <div id="stat-total-time" class="text-xl sm:text-2xl font-extrabold text-slate-900 font-mono mt-1 tabular-nums">00:00</div>
@@ -413,7 +460,7 @@
       </div>
 
       <!-- Tabel Vluchtregister (zonder Hobbs-stand) -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
           <div>
             <h2 class="text-lg font-bold text-slate-900">Vluchtregister (UTC)</h2>
@@ -423,7 +470,7 @@
             <select
               id="logbook-action-select"
               aria-label="Kies vlucht om te bewerken"
-              class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 max-w-[220px] focus:outline-none focus:ring-2 focus:ring-sky-500"
+              class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-slate-700 w-auto max-w-[230px] focus:outline-none focus:ring-2 focus:ring-sky-500"
             >
               <option value="">Kies vlucht...</option>
             </select>
@@ -481,7 +528,7 @@
     <section id="view-invoice" class="hidden space-y-6">
 
       <!-- Overzichtskaarten Openstaande Factuur -->
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl border-2 border-amber-300 p-4 shadow-sm">
           <div class="text-xs font-semibold uppercase text-amber-800">Openstaand factuurbedrag</div>
           <div id="inv-stat-open-amount" class="text-2xl font-extrabold text-amber-600 font-mono mt-1 tabular-nums">€ 0,00</div>
@@ -504,8 +551,8 @@
         </div>
       </div>
 
-      <!-- Minutenprijzen per vliegtuigtype (inclusief toevoegen toekomstige toestellen) -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+      <!-- Minutenprijzen per vliegtuigtype -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div>
             <h2 class="text-lg font-bold text-slate-900">Minutenprijs per vliegtuigtype</h2>
@@ -517,7 +564,7 @@
               id="new-rate-type"
               placeholder="Nieuw type (bv. PA28)"
               oninput="this.value=this.value.toUpperCase()"
-              class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono uppercase w-40 focus:outline-none focus:ring-2 focus:ring-sky-500"
+              class="px-3 py-2 rounded-xl border border-slate-300 font-mono uppercase w-40 focus:outline-none focus:ring-2 focus:ring-sky-500"
             >
             <input
               type="number"
@@ -525,12 +572,12 @@
               min="0"
               id="new-rate-price"
               placeholder="€/min (bv. 3.50)"
-              class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono w-36 focus:outline-none focus:ring-2 focus:ring-sky-500"
+              class="px-3 py-2 rounded-xl border border-slate-300 font-mono w-36 focus:outline-none focus:ring-2 focus:ring-sky-500"
             >
             <button
               type="button"
               onclick="addAircraftRate()"
-              class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition cursor-pointer"
+              class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition cursor-pointer shrink-0"
             >
               + Toestel toevoegen
             </button>
@@ -541,7 +588,7 @@
       </div>
 
       <!-- Overzicht openstaande (en betaalde) vluchten op de factuur -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div>
             <h2 class="text-lg font-bold text-slate-900">Factuuroverzicht vluchten</h2>
@@ -578,8 +625,8 @@
   <div id="print-loadsheet-area" class="hidden p-8 text-slate-900"></div>
 
   <!-- Bewerkingsmodal voor het wijzigen van een vlucht in het Vluchtregister -->
-  <div id="edit-flight-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-[1px] p-4 no-print">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-xl w-full p-5 sm:p-6 space-y-4">
+  <div id="edit-flight-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-[1px] p-4 no-print overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-xl w-full p-5 sm:p-6 space-y-4 my-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <h3 class="text-base sm:text-lg font-bold text-slate-900">Vlucht wijzigen in Vluchtregister</h3>
         <button type="button" onclick="closeEditModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg cursor-pointer">✕</button>
@@ -588,66 +635,66 @@
       <input type="hidden" id="edit-id">
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div>
+        <div class="min-w-0">
           <label for="edit-date" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Datum</label>
-          <input type="date" id="edit-date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+          <input type="date" id="edit-date" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white">
         </div>
-        <div>
+        <div class="min-w-0">
           <label for="edit-ac-type" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Vliegtuigtype</label>
-          <input type="text" id="edit-ac-type" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+          <input type="text" id="edit-ac-type" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300">
         </div>
-        <div>
+        <div class="min-w-0">
           <label for="edit-ac-reg" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Registratie</label>
-          <input type="text" id="edit-ac-reg" oninput="this.value=this.value.toUpperCase()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono uppercase">
+          <input type="text" id="edit-ac-reg" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono uppercase">
         </div>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="min-w-0">
           <label for="edit-dep-place" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Vertrekplaats</label>
-          <input type="text" id="edit-dep-place" oninput="this.value=this.value.toUpperCase()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono uppercase">
+          <input type="text" id="edit-dep-place" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono uppercase">
         </div>
-        <div>
+        <div class="min-w-0">
           <label for="edit-dep-utc" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Vertrek (UTC)</label>
-          <input type="time" id="edit-dep-utc" oninput="recalculateEditDuration()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono">
+          <input type="time" id="edit-dep-utc" oninput="recalculateEditDuration()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono bg-white">
         </div>
-        <div>
+        <div class="min-w-0">
           <label for="edit-arr-place" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Aankomstplaats</label>
-          <input type="text" id="edit-arr-place" oninput="this.value=this.value.toUpperCase()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono uppercase">
+          <input type="text" id="edit-arr-place" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono uppercase">
         </div>
-        <div>
+        <div class="min-w-0">
           <label for="edit-arr-utc" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Aankomst (UTC)</label>
-          <input type="time" id="edit-arr-utc" oninput="recalculateEditDuration()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono">
+          <input type="time" id="edit-arr-utc" oninput="recalculateEditDuration()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono bg-white">
         </div>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div>
+        <div class="min-w-0">
           <label for="edit-duration" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Totale tijd</label>
-          <input type="text" id="edit-duration" placeholder="HH:MM" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono font-bold">
+          <input type="text" id="edit-duration" placeholder="HH:MM" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono font-bold">
         </div>
-        <div>
+        <div class="min-w-0">
           <label for="edit-pic-time" class="block text-xs font-semibold uppercase text-slate-600 mb-1">PIC tijd</label>
-          <input type="text" id="edit-pic-time" placeholder="HH:MM" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono">
+          <input type="text" id="edit-pic-time" placeholder="HH:MM" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono">
         </div>
-        <div>
+        <div class="min-w-0">
           <label for="edit-dual-time" class="block text-xs font-semibold uppercase text-slate-600 mb-1">DUAL tijd</label>
-          <input type="text" id="edit-dual-time" placeholder="HH:MM" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono">
+          <input type="text" id="edit-dual-time" placeholder="HH:MM" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono">
         </div>
-        <div>
+        <div class="min-w-0">
           <label for="edit-landings" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Landingen</label>
-          <input type="number" min="1" id="edit-landings" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono">
+          <input type="number" min="1" id="edit-landings" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono">
         </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
+        <div class="min-w-0">
           <label for="edit-pic-name" class="block text-xs font-semibold uppercase text-slate-600 mb-1">NAAM(EN) PIC</label>
-          <input type="text" id="edit-pic-name" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+          <input type="text" id="edit-pic-name" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300">
         </div>
-        <div>
+        <div class="min-w-0">
           <label for="edit-remarks" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Opmerkingen</label>
-          <input type="text" id="edit-remarks" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+          <input type="text" id="edit-remarks" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300">
         </div>
       </div>
 
@@ -682,7 +729,7 @@
     <option value="EHBK">Maastricht Aachen</option>
   </datalist>
 
-  <!-- Datalist met veelgebruikte vliegtuigtypes (vrije invoer blijft altijd mogelijk) -->
+  <!-- Datalist met veelgebruikte vliegtuigtypes -->
   <datalist id="aircraft-type-list">
     <option value="DR400">Robin DR400/180</option>
     <option value="SF25C">Falke SF25C (TMG)</option>
@@ -867,6 +914,14 @@
       }
     });
 
+    // Herbereken layout netjes bij 90° draaien van iPad of iPhone
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        calculateWB();
+        window.scrollTo(0, window.scrollY);
+      }, 150);
+    });
+
     function switchMainTab(tabName) {
       const views = {
         wb: document.getElementById('view-wb'),
@@ -911,7 +966,7 @@
       banner.innerHTML = `
         <div class="rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-sm flex items-center justify-between gap-3 ${styles[type] || styles.info}">
           <span>${escapeHtml(message)}</span>
-          <button type="button" onclick="hideToast()" class="text-xs font-bold opacity-70 hover:opacity-100 cursor-pointer">✕</button>
+          <button type="button" onclick="hideToast()" class="text-xs font-bold opacity-70 hover:opacity-100 cursor-pointer shrink-0">✕</button>
         </div>
       `;
       banner.classList.remove('hidden');
@@ -1302,7 +1357,7 @@
       if (frontLbl) frontLbl.textContent = spec.frontLabel;
       if (rearWrap) rearWrap.classList.toggle('hidden', !spec.hasRearSeat);
       if (rearInput && !spec.hasRearSeat) rearInput.value = '0';
-      if (fuelLbl) fuelLbl.textContent = `Brandstof start (L — max ${spec.maxFuelLiters} L)`;
+      if (fuelLbl) fuelLbl.textContent = `Brandstof (L — max ${spec.maxFuelLiters})`;
       if (fuelInput) fuelInput.value = typeKey === 'DR400' ? '110' : '40';
       if (tripInput) tripInput.value = typeKey === 'DR400' ? '1.1' : '1.5';
       if (burnNorm) burnNorm.textContent = `${spec.burnRateKgPerHour} kg/u (${spec.fuelDensity.toFixed(2)} kg/L)`;
@@ -2099,9 +2154,9 @@
         ratesGrid.innerHTML = sortedTypes.map((t) => {
           const rate = Number(aircraftRates[t]) || 0;
           return `
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2">
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2 min-w-0">
               <div class="flex items-center justify-between gap-2">
-                <div>
+                <div class="min-w-0 truncate">
                   <span class="font-mono font-extrabold text-sm text-slate-900">${escapeHtml(t)}</span>
                   <span class="text-[11px] text-slate-500 font-medium ml-1">per minuut</span>
                 </div>
@@ -2110,13 +2165,13 @@
                   onclick="removeAircraftRate('${escapeHtml(t)}')"
                   aria-label="Verwijder toestel ${escapeHtml(t)}"
                   title="Verwijder toestel"
-                  class="text-xs font-semibold text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2 py-0.5 rounded-lg transition cursor-pointer"
+                  class="text-xs font-semibold text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2 py-0.5 rounded-lg transition cursor-pointer shrink-0"
                 >
                   Verwijder
                 </button>
               </div>
               <div class="flex items-center gap-1.5">
-                <span class="text-xs font-bold text-slate-600">€</span>
+                <span class="text-xs font-bold text-slate-600 shrink-0">€</span>
                 <input
                   type="number"
                   step="0.01"
@@ -2124,7 +2179,7 @@
                   value="${rate.toFixed(2)}"
                   onchange="updateAircraftRate('${escapeHtml(t)}', this.value)"
                   aria-label="Minutenprijs voor ${escapeHtml(t)}"
-                  class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  class="w-full min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
                 >
               </div>
             </div>
