@@ -1624,6 +1624,44 @@
       showToast(`Gegevens van ${res.reg} (${res.from || '—'} → ${res.to || '—'}) overgezet naar Vlucht & Hobbs.`, 'success');
     }
 
+    function buildLoadsheetPdfFilename(res) {
+      const euDate = formatDisplayDate(res.date) || formatDisplayDate(new Date().toISOString().slice(0, 10));
+      const cleanPart = (val, fallback) =>
+        String(val || fallback)
+          .trim()
+          .toUpperCase()
+          .replace(/[\/\\:*?"<>|]/g, '-');
+
+      const reg = cleanPart(res.reg, 'REG');
+      const from = cleanPart(res.from, 'DEP');
+      const to = cleanPart(res.to, 'ARR');
+
+      const counterKey = 'flightdeck_wb_pdf_counters_v1';
+      const dayRegKey = `${euDate}_${reg}`;
+      let counters = {};
+      try {
+        counters = JSON.parse(localStorage.getItem(counterKey) || '{}');
+      } catch (e) {
+        counters = {};
+      }
+
+      const seq = (Number(counters[dayRegKey]) || 0) + 1;
+      counters[dayRegKey] = seq;
+
+      const keys = Object.keys(counters);
+      if (keys.length > 30) {
+        delete counters[keys[0]];
+      }
+      try {
+        localStorage.setItem(counterKey, JSON.stringify(counters));
+      } catch (e) {
+        // Negeer als localStorage vol of geblokkeerd is
+      }
+
+      const baseName = `${euDate} - ${reg} - ${from} - ${to}`;
+      return seq > 1 ? `${baseName} - ${String(seq).padStart(2, '0')}` : baseName;
+    }
+
     function printA4Loadsheet() {
       if (!latestWBResult) calculateWB();
       const res = latestWBResult;
@@ -1631,6 +1669,7 @@
       if (!res || !printArea) return;
 
       const statusText = res.warnings.length === 0 ? 'WITHIN LIMITS / BINNEN LIMIETEN' : 'OUT OF LIMITS / LIMIET OVERSCHREDEN';
+      const pdfName = buildLoadsheetPdfFilename(res);
 
       printArea.innerHTML = `
         <div class="border-b-2 border-slate-900 pb-4 mb-5 flex items-start justify-between">
@@ -1640,7 +1679,7 @@
           </div>
           <div class="text-right">
             <div class="text-xs font-bold uppercase px-3 py-1 rounded border border-slate-900">${escapeHtml(statusText)}</div>
-            <div class="text-xs text-slate-500 mt-1">Datum: ${escapeHtml(res.date || '-')}</div>
+            <div class="text-xs text-slate-500 mt-1">Datum: ${escapeHtml(formatDisplayDate(res.date) || '-')}</div>
           </div>
         </div>
 
@@ -1679,11 +1718,15 @@
         </div>
       `;
 
+      const originalTitle = document.title;
+      document.title = pdfName;
+
       printArea.classList.remove('hidden');
       window.print();
       setTimeout(() => {
         printArea.classList.add('hidden');
-      }, 300);
+        document.title = originalTitle;
+      }, 600);
     }
 
     // =========================================================================
