@@ -3,20 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Flight Deck — Weight &amp; Balance, Vlucht &amp; Hobbs &amp; Vluchtregister</title>
+  <title>Flight Deck — Weight &amp; Balance, Vlucht &amp; Hobbs, Vluchtregister &amp; EASA</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
     *, *::before, *::after {
       box-sizing: border-box;
     }
     html {
       -webkit-text-size-adjust: 100%;
+      color-scheme: dark;
     }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
       overflow-x: hidden;
     }
     .tabular-nums {
@@ -42,6 +54,9 @@
       min-height: 2.65rem;
       line-height: 1.35rem;
       font-size: 16px;
+      background-color: var(--card-2);
+      color: var(--text);
+      border-color: var(--border);
     }
 
     @media (min-width: 640px) {
@@ -66,8 +81,12 @@
       .no-print {
         display: none !important;
       }
+      html {
+        color-scheme: light;
+      }
       body {
         background: #ffffff !important;
+        color: #0f172a !important;
       }
       #print-loadsheet-area {
         display: block !important;
@@ -75,26 +94,26 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen antialiased selection:bg-sky-200 selection:text-sky-950">
+<body class="bg-[#0f172a] text-[#f8fafc] min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
 
   <!-- Bovenste balk met titel, live UTC-klok en hoofdtabbladen -->
-  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md border-b border-slate-800 no-print">
+  <header class="bg-[#0b1220] text-[#f8fafc] sticky top-0 z-30 shadow-lg border-b border-[#334155] no-print">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 shrink-0 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300 font-bold text-lg">
+        <div class="w-9 h-9 shrink-0 rounded-xl bg-sky-400/15 border border-sky-400/40 flex items-center justify-center text-[#38bdf8] font-bold text-lg">
           ✈
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Flight Deck</h1>
-          <p class="text-xs text-slate-400 truncate">Weight &amp; Balance &bull; Vlucht &amp; Hobbs (UTC) &bull; Vluchtregister</p>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate text-[#f8fafc]">Flight Deck</h1>
+          <p class="text-xs text-[#94a3b8] truncate">Weight &amp; Balance &bull; Vlucht &amp; Hobbs (UTC) &bull; Vluchtregister &bull; EASA</p>
         </div>
       </div>
 
       <!-- Live UTC-klok in de header -->
-      <div class="flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-xl text-xs sm:text-sm shrink-0">
+      <div class="flex items-center gap-2 bg-[#1e293b] border border-[#334155] px-3 py-1.5 rounded-xl text-xs sm:text-sm shrink-0">
         <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span class="text-slate-400 font-medium">Actuele UTC:</span>
-        <span id="header-utc-clock" class="font-mono font-bold text-sky-300 tabular-nums">--:--:-- UTC</span>
+        <span class="text-[#94a3b8] font-medium">Actuele UTC:</span>
+        <span id="header-utc-clock" class="font-mono font-bold text-[#38bdf8] tabular-nums">--:--:-- UTC</span>
       </div>
     </div>
 
@@ -104,7 +123,7 @@
         type="button"
         id="tab-btn-wb"
         onclick="switchMainTab('wb')"
-        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 bg-slate-800 text-white border-sky-400 whitespace-nowrap shrink-0"
+        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 bg-[#1e293b] text-[#f8fafc] border-[#38bdf8] whitespace-nowrap shrink-0"
       >
         <span>1. Weight &amp; Balance</span>
       </button>
@@ -112,7 +131,7 @@
         type="button"
         id="tab-btn-flight"
         onclick="switchMainTab('flight')"
-        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 text-slate-400 hover:text-white border-transparent whitespace-nowrap shrink-0"
+        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 text-[#94a3b8] hover:text-[#f8fafc] border-transparent whitespace-nowrap shrink-0"
       >
         <span>2. Vlucht &amp; Hobbs</span>
         <span id="active-tab-dot" class="hidden w-2 h-2 rounded-full bg-amber-400"></span>
@@ -121,19 +140,28 @@
         type="button"
         id="tab-btn-logbook"
         onclick="switchMainTab('logbook')"
-        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 text-slate-400 hover:text-white border-transparent whitespace-nowrap shrink-0"
+        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 text-[#94a3b8] hover:text-[#f8fafc] border-transparent whitespace-nowrap shrink-0"
       >
         <span>3. Vluchtregister</span>
-        <span id="logbook-count-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-700 text-slate-200 font-semibold tabular-nums">0</span>
+        <span id="logbook-count-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-[#1e293b] border border-[#334155] text-slate-200 font-semibold tabular-nums">0</span>
       </button>
       <button
         type="button"
         id="tab-btn-invoice"
         onclick="switchMainTab('invoice')"
-        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 text-slate-400 hover:text-white border-transparent whitespace-nowrap shrink-0"
+        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 text-[#94a3b8] hover:text-[#f8fafc] border-transparent whitespace-nowrap shrink-0"
       >
         <span>4. Openstaande Factuur</span>
         <span id="invoice-open-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 font-semibold tabular-nums">€ 0,00</span>
+      </button>
+      <button
+        type="button"
+        id="tab-btn-easa"
+        onclick="switchMainTab('easa')"
+        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 text-[#94a3b8] hover:text-[#f8fafc] border-transparent whitespace-nowrap shrink-0"
+      >
+        <span>5. EASA Geldigheid</span>
+        <span id="easa-nav-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40 font-semibold">Part-FCL</span>
       </button>
     </nav>
   </header>
@@ -145,27 +173,27 @@
 
     <!-- ==================== TABBLAD 1: WEIGHT & BALANCE ==================== -->
     <section id="view-wb" class="space-y-6">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+      <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[#334155]">
           <div class="min-w-0">
-            <h2 class="text-lg font-bold text-slate-900">Weight &amp; Balance / Loadsheet</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Berekening van verkeerslast, ZFW, TOW en landingsgewicht (LW) met zwaartepuntcontrole.</p>
+            <h2 class="text-lg font-bold text-[#f8fafc]">Weight &amp; Balance / Loadsheet</h2>
+            <p class="text-xs sm:text-sm text-[#94a3b8]">Berekening van verkeerslast, ZFW, TOW en landingsgewicht (LW) met zwaartepuntcontrole.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <span id="wb-status-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <span id="wb-status-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
               BINNEN LIMIETEN
             </span>
             <button
               type="button"
               onclick="transferWBToFlightTab()"
-              class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition cursor-pointer"
+              class="px-3.5 py-2 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#061322] text-xs font-bold shadow-sm transition cursor-pointer"
             >
               Zet over naar Vlucht &amp; Hobbs →
             </button>
             <button
               type="button"
               onclick="printA4Loadsheet()"
-              class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition cursor-pointer"
+              class="px-3.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 text-xs font-bold transition cursor-pointer"
             >
               A4 Loadsheet / Print
             </button>
@@ -178,82 +206,82 @@
             type="button"
             id="wb-ac-DR400"
             onclick="selectWBAircraft('DR400')"
-            class="p-3.5 rounded-xl border-2 border-sky-500 bg-sky-50 text-left transition cursor-pointer"
+            class="p-3.5 rounded-xl border-2 border-[#38bdf8] bg-sky-500/10 text-left transition cursor-pointer"
           >
-            <div class="font-bold text-sm text-slate-900">Robin DR400/180</div>
-            <div class="text-xs text-slate-600 mt-0.5">Standaard OO-NTB &bull; DOW 608,3 kg &bull; MTOW 1000 kg</div>
+            <div class="font-bold text-sm text-[#f8fafc]">Robin DR400/180</div>
+            <div class="text-xs text-[#94a3b8] mt-0.5">Standaard OO-NTB &bull; DOW 608,3 kg &bull; MTOW 1000 kg</div>
           </button>
           <button
             type="button"
             id="wb-ac-SF25C"
             onclick="selectWBAircraft('SF25C')"
-            class="p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-slate-300 text-left transition cursor-pointer"
+            class="p-3.5 rounded-xl border-2 border-[#334155] bg-[#0b1220] hover:border-slate-500 text-left transition cursor-pointer"
           >
-            <div class="font-bold text-sm text-slate-900">Falke SF25C (TMG)</div>
-            <div class="text-xs text-slate-600 mt-0.5">Standaard PH-1271 &bull; DOW 467,3 kg &bull; MTOW 650 kg</div>
+            <div class="font-bold text-sm text-[#f8fafc]">Falke SF25C (TMG)</div>
+            <div class="text-xs text-[#94a3b8] mt-0.5">Standaard PH-1271 &bull; DOW 467,3 kg &bull; MTOW 650 kg</div>
           </button>
         </div>
 
         <!-- Vluchtgegevens voor Loadsheet & overdracht naar Tab 2 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 mb-4">
           <div class="min-w-0">
-            <label for="wb-reg" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Registratie</label>
-            <input type="text" id="wb-reg" value="OO-NTB" oninput="this.value=this.value.toUpperCase(); calculateWB();" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label for="wb-reg" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Registratie</label>
+            <input type="text" id="wb-reg" value="OO-NTB" oninput="this.value=this.value.toUpperCase(); calculateWB();" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
           <div class="min-w-0">
-            <label for="wb-date" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Datum</label>
-            <input type="date" id="wb-date" onchange="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label for="wb-date" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Datum</label>
+            <input type="date" id="wb-date" onchange="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
           <div class="min-w-0">
-            <label for="wb-checked-by" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Gecontroleerd door</label>
-            <input type="text" id="wb-checked-by" value="Filip Meers" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label for="wb-checked-by" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Gecontroleerd door</label>
+            <input type="text" id="wb-checked-by" value="Filip Meers" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
           <div class="min-w-0">
-            <label for="wb-from" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Vertrek (From)</label>
-            <input type="text" id="wb-from" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase(); calculateWB();" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label for="wb-from" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Vertrek (From)</label>
+            <input type="text" id="wb-from" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase(); calculateWB();" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
           <div class="min-w-0">
-            <label for="wb-to" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Aankomst (To)</label>
-            <input type="text" id="wb-to" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase(); calculateWB();" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label for="wb-to" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Aankomst (To)</label>
+            <input type="text" id="wb-to" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase(); calculateWB();" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
         </div>
 
         <!-- Belading & Brandstof -->
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4 mb-4">
           <div class="min-w-0">
-            <label for="wb-w-pilot" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Piloot (kg)</label>
-            <input type="number" step="0.5" min="0" id="wb-w-pilot" value="80" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label for="wb-w-pilot" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Piloot (kg)</label>
+            <input type="number" step="0.5" min="0" id="wb-w-pilot" value="80" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
           <div class="min-w-0">
-            <label id="wb-lbl-front" for="wb-w-front" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Voorpassagier (kg)</label>
-            <input type="number" step="0.5" min="0" id="wb-w-front" value="75" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label id="wb-lbl-front" for="wb-w-front" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Voorpassagier (kg)</label>
+            <input type="number" step="0.5" min="0" id="wb-w-front" value="75" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
           <div id="wb-rear-wrap" class="min-w-0">
-            <label for="wb-w-rear" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Achterbank (kg)</label>
-            <input type="number" step="0.5" min="0" id="wb-w-rear" value="0" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label for="wb-w-rear" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Achterbank (kg)</label>
+            <input type="number" step="0.5" min="0" id="wb-w-rear" value="0" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
           <div class="min-w-0">
-            <label for="wb-w-bag" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Bagage (kg)</label>
-            <input type="number" step="0.5" min="0" id="wb-w-bag" value="10" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label for="wb-w-bag" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Bagage (kg)</label>
+            <input type="number" step="0.5" min="0" id="wb-w-bag" value="10" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
           <div class="min-w-0">
-            <label id="wb-lbl-fuel" for="wb-fuel-l" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Brandstof (L — max 110)</label>
-            <input type="number" step="1" min="0" id="wb-fuel-l" value="110" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label id="wb-lbl-fuel" for="wb-fuel-l" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Brandstof (L — max 110)</label>
+            <input type="number" step="1" min="0" id="wb-fuel-l" value="110" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
           <div class="min-w-0">
-            <label for="wb-trip-hours" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Geplande duur (u)</label>
-            <input type="number" step="0.1" min="0" id="wb-trip-hours" value="1.1" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label for="wb-trip-hours" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Geplande duur (u)</label>
+            <input type="number" step="0.1" min="0" id="wb-trip-hours" value="1.1" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4">
-          <div class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2 text-xs">
-            <span class="font-semibold text-slate-600 uppercase">Verbruiksnorm:</span>
-            <span id="wb-burn-norm" class="font-mono font-bold text-slate-800">25 kg/u (0.72 kg/L)</span>
+          <div class="px-3.5 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-[#94a3b8] uppercase">Verbruiksnorm:</span>
+            <span id="wb-burn-norm" class="font-mono font-bold text-[#f8fafc]">25 kg/u (0.72 kg/L)</span>
           </div>
-          <div class="px-3.5 py-2.5 rounded-xl border border-sky-200 bg-sky-50 flex items-center justify-between gap-2 text-xs">
-            <span class="font-semibold text-sky-900 uppercase">Geplande duur (HH:MM / u):</span>
-            <span id="wb-duration-display" class="font-mono font-bold text-sky-950 tabular-nums">01:06 (1.10 u)</span>
+          <div class="px-3.5 py-2.5 rounded-xl border border-sky-400/30 bg-sky-500/10 flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-sky-300 uppercase">Geplande duur (HH:MM / u):</span>
+            <span id="wb-duration-display" class="font-mono font-bold text-[#38bdf8] tabular-nums">01:06 (1.10 u)</span>
           </div>
         </div>
 
@@ -261,9 +289,9 @@
 
         <!-- Tabel & CG-diagram -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <div class="lg:col-span-7 overflow-x-auto border border-slate-200 rounded-xl">
+          <div class="lg:col-span-6 overflow-x-auto border border-[#334155] rounded-xl bg-[#0b1220]">
             <table class="w-full text-xs sm:text-sm text-left border-collapse tabular-nums">
-              <thead class="bg-slate-900 text-white">
+              <thead class="bg-[#0b1220] text-[#94a3b8] border-b border-[#334155]">
                 <tr>
                   <th class="py-2.5 px-3">Beladingspost</th>
                   <th class="py-2.5 px-3 text-right">Massa (kg)</th>
@@ -271,14 +299,17 @@
                   <th id="wb-th-mom" class="py-2.5 px-3 text-right">Moment (mmkg)</th>
                 </tr>
               </thead>
-              <tbody id="wb-table-body" class="divide-y divide-slate-100"></tbody>
+              <tbody id="wb-table-body" class="divide-y divide-[#334155]/70 text-[#f8fafc]"></tbody>
             </table>
           </div>
 
-          <div class="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-600">Zwaartepunt Enveloppe (CG)</div>
+          <div class="lg:col-span-6 bg-[#0b1220] border border-[#334155] rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#38bdf8]">Zwaartepunt Enveloppe (CG)</span>
+              <span id="wb-category-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-[#38bdf8] border border-sky-400/30">NORMAL</span>
+            </div>
             <div id="wb-cg-chart"></div>
-            <div id="wb-cg-summary" class="grid grid-cols-1 gap-1.5 text-xs text-slate-700 pt-1"></div>
+            <div id="wb-cg-summary" class="grid grid-cols-1 gap-1.5 text-xs text-slate-300 pt-1"></div>
           </div>
         </div>
       </div>
@@ -288,20 +319,20 @@
     <section id="view-flight" class="hidden space-y-6">
 
       <!-- Actieve vlucht banner wanneer een vlucht gestart is -->
-      <div id="active-flight-card" class="hidden bg-amber-50 border-2 border-amber-400 rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div id="active-flight-card" class="hidden bg-amber-500/15 border-2 border-amber-400/70 rounded-2xl p-4 sm:p-5 shadow-lg">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <span class="w-3 h-3 shrink-0 rounded-full bg-amber-500 animate-ping"></span>
+            <span class="w-3 h-3 shrink-0 rounded-full bg-amber-400 animate-ping"></span>
             <div class="min-w-0">
-              <div class="text-xs font-bold uppercase tracking-wider text-amber-800">Vlucht actief — starttijd vergrendeld</div>
-              <div id="active-flight-reg" class="text-base font-extrabold text-slate-900">OO-NTB (DR400)</div>
-              <div id="active-flight-info" class="text-xs text-slate-700 mt-0.5">Gestart om --:-- UTC</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Vlucht actief — starttijd vergrendeld</div>
+              <div id="active-flight-reg" class="text-base font-extrabold text-[#f8fafc]">OO-NTB (DR400)</div>
+              <div id="active-flight-info" class="text-xs text-slate-300 mt-0.5">Gestart om --:-- UTC</div>
             </div>
           </div>
           <button
             type="button"
             onclick="cancelActiveFlight()"
-            class="px-3.5 py-2 rounded-xl border border-amber-400 bg-white hover:bg-amber-100 text-xs font-bold text-amber-900 transition cursor-pointer shrink-0"
+            class="px-3.5 py-2 rounded-xl border border-amber-400/60 bg-[#0b1220] hover:bg-amber-500/20 text-xs font-bold text-amber-200 transition cursor-pointer shrink-0"
           >
             Annuleer actieve vlucht
           </button>
@@ -309,20 +340,20 @@
       </div>
 
       <!-- Hoofdkaart Vlucht & Hobbs registratie -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+      <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[#334155]">
           <div class="min-w-0">
-            <h2 class="text-lg font-bold text-slate-900">Vlucht &amp; Hobbs (UTC)</h2>
-            <p class="text-xs sm:text-sm text-slate-500">De starttijd volgt de actuele UTC-tijd tot u op <strong>Start vlucht</strong> drukt. De Hobbs-stand berekent de vluchtduur en wordt niet opgeslagen in het vluchtregister.</p>
+            <h2 class="text-lg font-bold text-[#f8fafc]">Vlucht &amp; Hobbs (UTC)</h2>
+            <p class="text-xs sm:text-sm text-[#94a3b8]">De starttijd volgt de actuele UTC-tijd tot u op <strong class="text-[#f8fafc]">Start vlucht</strong> drukt. De Hobbs-stand berekent de vluchtduur en wordt niet opgeslagen in het vluchtregister.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <span id="start-time-status-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+            <span id="start-time-status-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
               Volgt actuele UTC
             </span>
             <button
               type="button"
               onclick="startFlightNow()"
-              class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+              class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#052010] text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
             >
               ▶ Start vlucht (zet UTC vast)
             </button>
@@ -332,57 +363,57 @@
         <!-- Rij 1: Datum, Toestel, Registratie, Vertrek & Aankomst plaats -->
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 mb-5">
           <div class="min-w-0">
-            <label for="flight-date" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Datum (UTC)</label>
-            <input type="date" id="flight-date" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label for="flight-date" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Datum (UTC)</label>
+            <input type="date" id="flight-date" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
           <div class="min-w-0">
-            <label for="flight-ac-type" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Vliegtuigtype</label>
-            <input type="text" id="flight-ac-type" value="DR400" list="aircraft-type-list" oninput="this.value=this.value.toUpperCase(); handleFlightAircraftChange();" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 font-mono uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label for="flight-ac-type" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Vliegtuigtype</label>
+            <input type="text" id="flight-ac-type" value="DR400" list="aircraft-type-list" oninput="this.value=this.value.toUpperCase(); handleFlightAircraftChange();" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
           <div class="min-w-0">
-            <label for="flight-reg" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Registratie</label>
-            <input type="text" id="flight-reg" value="OO-NTB" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 font-mono font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label for="flight-reg" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Registratie</label>
+            <input type="text" id="flight-reg" value="OO-NTB" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
           <div class="min-w-0">
-            <label for="flight-dep-place" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Vertrek (ICAO)</label>
-            <input type="text" id="flight-dep-place" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 font-mono uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label for="flight-dep-place" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Vertrek (ICAO)</label>
+            <input type="text" id="flight-dep-place" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
           <div class="min-w-0">
-            <label for="flight-arr-place" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Aankomst (ICAO)</label>
-            <input type="text" id="flight-arr-place" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 font-mono uppercase focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label for="flight-arr-place" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Aankomst (ICAO)</label>
+            <input type="text" id="flight-arr-place" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
         </div>
 
         <!-- Rij 2: UTC Start/Eind & Hobbs Start/Eind -->
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 mb-5">
+        <div class="bg-[#0b1220] border border-[#334155] rounded-2xl p-4 sm:p-5 mb-5">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 items-end">
             <div class="min-w-0">
               <div class="flex items-center justify-between gap-2 mb-1">
-                <label for="flight-dep-utc" class="block text-xs font-semibold uppercase text-slate-700 truncate">Starttijd (UTC)</label>
-                <button type="button" onclick="resetStartTimeToLiveUTC()" class="text-[11px] text-sky-600 hover:underline font-semibold cursor-pointer shrink-0">Live UTC</button>
+                <label for="flight-dep-utc" class="block text-xs font-semibold uppercase text-slate-300 truncate">Starttijd (UTC)</label>
+                <button type="button" onclick="resetStartTimeToLiveUTC()" class="text-[11px] text-[#38bdf8] hover:underline font-semibold cursor-pointer shrink-0">Live UTC</button>
               </div>
-              <input type="time" id="flight-dep-utc" oninput="handleManualStartTimeEdit()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-sky-500 tabular-nums">
+              <input type="time" id="flight-dep-utc" oninput="handleManualStartTimeEdit()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#1e293b] text-[#f8fafc] font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#38bdf8] tabular-nums">
             </div>
 
             <div class="min-w-0">
-              <label for="hobbs-start" class="block text-xs font-semibold uppercase text-slate-700 mb-1 truncate">Hobbs beginstand</label>
-              <input type="number" step="0.1" min="0" id="hobbs-start" placeholder="bv. 1245.2" oninput="recalculateFlightDurationPreview()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-sky-500 tabular-nums">
+              <label for="hobbs-start" class="block text-xs font-semibold uppercase text-slate-300 mb-1 truncate">Hobbs beginstand</label>
+              <input type="number" step="0.1" min="0" id="hobbs-start" placeholder="bv. 1245.2" oninput="recalculateFlightDurationPreview()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#1e293b] text-[#f8fafc] font-mono focus:outline-none focus:ring-2 focus:ring-[#38bdf8] tabular-nums">
             </div>
 
             <div class="min-w-0">
-              <label for="hobbs-end" class="block text-xs font-semibold uppercase text-slate-700 mb-1 truncate">Hobbs eindstand</label>
-              <input type="number" step="0.1" min="0" id="hobbs-end" placeholder="bv. 1246.1" oninput="recalculateFlightDurationPreview()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-mono focus:outline-none focus:ring-2 focus:ring-sky-500 tabular-nums">
+              <label for="hobbs-end" class="block text-xs font-semibold uppercase text-slate-300 mb-1 truncate">Hobbs eindstand</label>
+              <input type="number" step="0.1" min="0" id="hobbs-end" placeholder="bv. 1246.1" oninput="recalculateFlightDurationPreview()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#1e293b] text-[#f8fafc] font-mono focus:outline-none focus:ring-2 focus:ring-[#38bdf8] tabular-nums">
             </div>
 
             <div class="min-w-0">
-              <label for="flight-arr-utc" class="block text-xs font-semibold uppercase text-slate-700 mb-1 truncate">Aankomsttijd (UTC)</label>
-              <input type="time" id="flight-arr-utc" oninput="recalculateFlightDurationPreview()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-mono font-bold focus:outline-none focus:ring-2 focus:ring-sky-500 tabular-nums">
+              <label for="flight-arr-utc" class="block text-xs font-semibold uppercase text-slate-300 mb-1 truncate">Aankomsttijd (UTC)</label>
+              <input type="time" id="flight-arr-utc" oninput="recalculateFlightDurationPreview()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#1e293b] text-[#f8fafc] font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#38bdf8] tabular-nums">
             </div>
 
-            <div class="min-w-0 sm:col-span-2 lg:col-span-2 xl:col-span-1 bg-sky-900 text-white rounded-xl px-4 py-2.5 flex flex-col justify-center">
-              <span class="text-[11px] uppercase tracking-wider text-sky-200 font-semibold truncate">Vluchtduur (Hobbs / UTC)</span>
+            <div class="min-w-0 sm:col-span-2 lg:col-span-2 xl:col-span-1 bg-sky-500/15 border border-[#38bdf8]/50 text-[#f8fafc] rounded-xl px-4 py-2.5 flex flex-col justify-center">
+              <span class="text-[11px] uppercase tracking-wider text-sky-300 font-semibold truncate">Vluchtduur (Hobbs / UTC)</span>
               <div class="flex items-baseline justify-between gap-2 mt-0.5">
-                <span id="calculated-duration-preview" class="text-lg font-mono font-extrabold tabular-nums">00:00</span>
+                <span id="calculated-duration-preview" class="text-lg font-mono font-extrabold text-[#38bdf8] tabular-nums">00:00</span>
                 <span id="hobbs-delta-preview" class="text-xs font-mono text-sky-300 tabular-nums">— u</span>
               </div>
             </div>
@@ -392,39 +423,39 @@
         <!-- Rij 3: Piloot, Rol (PIC/DUAL), Landingen, Opmerkingen -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
           <div class="min-w-0">
-            <label for="flight-pic-name" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Naam(en) PIC / Instructeur</label>
-            <input type="text" id="flight-pic-name" value="Filip Meers" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label for="flight-pic-name" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Naam(en) PIC / Instructeur</label>
+            <input type="text" id="flight-pic-name" value="Filip Meers" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
           <div class="min-w-0">
-            <label for="flight-role" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Functie (PIC / DUAL)</label>
-            <select id="flight-role" onchange="recalculateFlightDurationPreview()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label for="flight-role" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Functie (PIC / DUAL)</label>
+            <select id="flight-role" onchange="recalculateFlightDurationPreview()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
               <option value="PIC">PIC (Pilot in Command)</option>
               <option value="DUAL">DUAL (Instructie)</option>
             </select>
           </div>
           <div class="min-w-0">
-            <label for="flight-landings" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Aantal landingen</label>
-            <input type="number" min="1" step="1" id="flight-landings" value="1" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label for="flight-landings" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Aantal landingen</label>
+            <input type="number" min="1" step="1" id="flight-landings" value="1" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
           <div class="min-w-0">
-            <label for="flight-remarks" class="block text-xs font-semibold uppercase text-slate-600 mb-1 truncate">Opmerkingen</label>
-            <input type="text" id="flight-remarks" placeholder="bv. Circuits / Navigatie" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <label for="flight-remarks" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Opmerkingen</label>
+            <input type="text" id="flight-remarks" placeholder="bv. Circuits / Navigatie" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
           </div>
         </div>
 
         <!-- Samenvatting PIC/DUAL & Opslaan knop -->
-        <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-100">
-          <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-slate-600 tabular-nums">
-            <span>PIC tijd: <strong id="preview-pic-time" class="font-mono text-slate-900">00:00</strong></span>
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#334155]">
+          <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-[#94a3b8] tabular-nums">
+            <span>PIC tijd: <strong id="preview-pic-time" class="font-mono text-[#38bdf8]">00:00</strong></span>
             <span>&bull;</span>
-            <span>DUAL tijd: <strong id="preview-dual-time" class="font-mono text-slate-900">00:00</strong></span>
-            <span class="hidden sm:inline text-slate-400">(Hobbs-stand wordt niet mee opgeslagen in het vluchtregister)</span>
+            <span>DUAL tijd: <strong id="preview-dual-time" class="font-mono text-emerald-400">00:00</strong></span>
+            <span class="hidden sm:inline text-slate-500">(Hobbs-stand wordt niet mee opgeslagen in het vluchtregister)</span>
           </div>
 
           <button
             type="button"
             onclick="saveFlightToLogbook()"
-            class="px-5 py-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold shadow-sm transition cursor-pointer"
+            class="px-5 py-3 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#061322] text-sm font-bold shadow-sm transition cursor-pointer"
           >
             Opslaan in Vluchtregister (UTC)
           </button>
@@ -437,74 +468,74 @@
 
       <!-- Samenvattingskaarten -->
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-semibold uppercase text-slate-500">Totale vliegtijd</div>
-          <div id="stat-total-time" class="text-xl sm:text-2xl font-extrabold text-slate-900 font-mono mt-1 tabular-nums">00:00</div>
+        <div class="bg-[#1e293b] rounded-2xl border border-[#334155] p-4 shadow-md">
+          <div class="text-xs font-semibold uppercase text-[#94a3b8]">Totale vliegtijd</div>
+          <div id="stat-total-time" class="text-xl sm:text-2xl font-extrabold text-[#f8fafc] font-mono mt-1 tabular-nums">00:00</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-semibold uppercase text-slate-500">PIC uren</div>
-          <div id="stat-pic-time" class="text-xl sm:text-2xl font-extrabold text-sky-700 font-mono mt-1 tabular-nums">00:00</div>
+        <div class="bg-[#1e293b] rounded-2xl border border-[#334155] p-4 shadow-md">
+          <div class="text-xs font-semibold uppercase text-[#94a3b8]">PIC uren</div>
+          <div id="stat-pic-time" class="text-xl sm:text-2xl font-extrabold text-[#38bdf8] font-mono mt-1 tabular-nums">00:00</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-semibold uppercase text-slate-500">DUAL uren</div>
-          <div id="stat-dual-time" class="text-xl sm:text-2xl font-extrabold text-emerald-700 font-mono mt-1 tabular-nums">00:00</div>
+        <div class="bg-[#1e293b] rounded-2xl border border-[#334155] p-4 shadow-md">
+          <div class="text-xs font-semibold uppercase text-[#94a3b8]">DUAL uren</div>
+          <div id="stat-dual-time" class="text-xl sm:text-2xl font-extrabold text-emerald-400 font-mono mt-1 tabular-nums">00:00</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-semibold uppercase text-slate-500">Totaal landingen</div>
-          <div id="stat-total-landings" class="text-xl sm:text-2xl font-extrabold text-slate-900 font-mono mt-1 tabular-nums">0</div>
+        <div class="bg-[#1e293b] rounded-2xl border border-[#334155] p-4 shadow-md">
+          <div class="text-xs font-semibold uppercase text-[#94a3b8]">Totaal landingen</div>
+          <div id="stat-total-landings" class="text-xl sm:text-2xl font-extrabold text-[#f8fafc] font-mono mt-1 tabular-nums">0</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm col-span-2 sm:col-span-1">
-          <div class="text-xs font-semibold uppercase text-slate-500">Afgerekend</div>
-          <div id="stat-settled-count" class="text-xl sm:text-2xl font-extrabold text-amber-600 font-mono mt-1 tabular-nums">0 / 0</div>
+        <div class="bg-[#1e293b] rounded-2xl border border-[#334155] p-4 shadow-md col-span-2 sm:col-span-1">
+          <div class="text-xs font-semibold uppercase text-[#94a3b8]">Afgerekend</div>
+          <div id="stat-settled-count" class="text-xl sm:text-2xl font-extrabold text-amber-400 font-mono mt-1 tabular-nums">0 / 0</div>
         </div>
       </div>
 
       <!-- Tabel Vluchtregister (zonder Hobbs-stand) -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-100">
+      <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-[#334155]">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">Vluchtregister (UTC)</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Vink rechts aan welke vluchten reeds afgerekend zijn. Kies een vlucht in de selector om te bewerken of verwijderen.</p>
+            <h2 class="text-lg font-bold text-[#f8fafc]">Vluchtregister (UTC)</h2>
+            <p class="text-xs sm:text-sm text-[#94a3b8]">Vink rechts aan welke vluchten reeds afgerekend zijn. Kies een vlucht in de selector om te bewerken of verwijderen.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <select
               id="logbook-action-select"
               aria-label="Kies vlucht om te bewerken"
-              class="px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold text-slate-700 w-auto max-w-[230px] focus:outline-none focus:ring-2 focus:ring-sky-500"
+              class="px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] font-semibold text-[#f8fafc] w-auto max-w-[230px] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]"
             >
               <option value="">Kies vlucht...</option>
             </select>
             <button
               type="button"
               onclick="editSelectedLogbookFlight()"
-              class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
+              class="px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] hover:bg-slate-800 text-xs font-semibold text-[#f8fafc] cursor-pointer"
             >
               Bewerken
             </button>
             <button
               type="button"
               onclick="deleteSelectedLogbookFlight()"
-              class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-700 cursor-pointer"
+              class="px-3 py-2 rounded-xl border border-rose-500/40 bg-rose-500/15 hover:bg-rose-500/25 text-xs font-semibold text-rose-300 cursor-pointer"
             >
               Verwijderen
             </button>
-            <span class="hidden sm:inline-block h-5 w-px bg-slate-200 mx-0.5"></span>
-            <button type="button" onclick="exportFlightsJSON()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
+            <span class="hidden sm:inline-block h-5 w-px bg-[#334155] mx-0.5"></span>
+            <button type="button" onclick="exportFlightsJSON()" class="px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] hover:bg-slate-800 text-xs font-semibold text-[#f8fafc] cursor-pointer">
               JSON Back-up
             </button>
-            <button type="button" onclick="exportFlightsCSV()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer">
+            <button type="button" onclick="exportFlightsCSV()" class="px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] hover:bg-slate-800 text-xs font-semibold text-[#f8fafc] cursor-pointer">
               Export CSV
             </button>
-            <label class="px-3 py-2 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 text-xs font-semibold text-sky-800 cursor-pointer">
+            <label class="px-3 py-2 rounded-xl border border-sky-400/40 bg-sky-500/15 hover:bg-sky-500/25 text-xs font-semibold text-[#38bdf8] cursor-pointer">
               Herstel JSON / Import CSV
               <input type="file" id="import-file-input" accept=".json,.csv" onchange="handleImportFile(event)" class="hidden">
             </label>
           </div>
         </div>
 
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <div class="overflow-x-auto border border-[#334155] rounded-xl bg-[#0b1220]">
           <table class="w-full text-xs sm:text-sm text-left border-collapse whitespace-nowrap">
-            <thead class="bg-slate-900 text-white">
+            <thead class="bg-[#0b1220] text-[#94a3b8] border-b border-[#334155]">
               <tr>
                 <th class="py-3 px-3">Datum</th>
                 <th class="py-3 px-3">Vertrek (UTC)</th>
@@ -518,7 +549,7 @@
                 <th class="py-3 px-3 text-center">Afgerekend</th>
               </tr>
             </thead>
-            <tbody id="logbook-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+            <tbody id="logbook-tbody" class="divide-y divide-[#334155]/70 tabular-nums text-[#f8fafc]"></tbody>
           </table>
         </div>
       </div>
@@ -529,34 +560,34 @@
 
       <!-- Overzichtskaarten Openstaande Factuur -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white rounded-2xl border-2 border-amber-300 p-4 shadow-sm">
-          <div class="text-xs font-semibold uppercase text-amber-800">Openstaand factuurbedrag</div>
-          <div id="inv-stat-open-amount" class="text-2xl font-extrabold text-amber-600 font-mono mt-1 tabular-nums">€ 0,00</div>
-          <div id="inv-stat-open-count" class="text-xs text-slate-500 mt-0.5">0 onbetaalde vluchten</div>
+        <div class="bg-[#1e293b] rounded-2xl border-2 border-amber-400/60 p-4 shadow-md">
+          <div class="text-xs font-semibold uppercase text-amber-300">Openstaand factuurbedrag</div>
+          <div id="inv-stat-open-amount" class="text-2xl font-extrabold text-amber-400 font-mono mt-1 tabular-nums">€ 0,00</div>
+          <div id="inv-stat-open-count" class="text-xs text-[#94a3b8] mt-0.5">0 onbetaalde vluchten</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-semibold uppercase text-slate-500">Openstaande vliegtijd</div>
-          <div id="inv-stat-open-time" class="text-2xl font-extrabold text-slate-900 font-mono mt-1 tabular-nums">00:00</div>
-          <div id="inv-stat-open-mins" class="text-xs text-slate-500 mt-0.5">0 minuten te betalen</div>
+        <div class="bg-[#1e293b] rounded-2xl border border-[#334155] p-4 shadow-md">
+          <div class="text-xs font-semibold uppercase text-[#94a3b8]">Openstaande vliegtijd</div>
+          <div id="inv-stat-open-time" class="text-2xl font-extrabold text-[#f8fafc] font-mono mt-1 tabular-nums">00:00</div>
+          <div id="inv-stat-open-mins" class="text-xs text-[#94a3b8] mt-0.5">0 minuten te betalen</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-semibold uppercase text-slate-500">Reeds betaald</div>
-          <div id="inv-stat-paid-amount" class="text-2xl font-extrabold text-emerald-700 font-mono mt-1 tabular-nums">€ 0,00</div>
-          <div id="inv-stat-paid-count" class="text-xs text-slate-500 mt-0.5">0 afgerekende vluchten</div>
+        <div class="bg-[#1e293b] rounded-2xl border border-[#334155] p-4 shadow-md">
+          <div class="text-xs font-semibold uppercase text-[#94a3b8]">Reeds betaald</div>
+          <div id="inv-stat-paid-amount" class="text-2xl font-extrabold text-emerald-400 font-mono mt-1 tabular-nums">€ 0,00</div>
+          <div id="inv-stat-paid-count" class="text-xs text-[#94a3b8] mt-0.5">0 afgerekende vluchten</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <div class="text-xs font-semibold uppercase text-slate-500">Totaal alle vluchten</div>
-          <div id="inv-stat-total-amount" class="text-2xl font-extrabold text-slate-800 font-mono mt-1 tabular-nums">€ 0,00</div>
-          <div class="text-xs text-slate-500 mt-0.5">Op basis van minutenprijzen</div>
+        <div class="bg-[#1e293b] rounded-2xl border border-[#334155] p-4 shadow-md">
+          <div class="text-xs font-semibold uppercase text-[#94a3b8]">Totaal alle vluchten</div>
+          <div id="inv-stat-total-amount" class="text-2xl font-extrabold text-[#38bdf8] font-mono mt-1 tabular-nums">€ 0,00</div>
+          <div class="text-xs text-[#94a3b8] mt-0.5">Op basis van minutenprijzen</div>
         </div>
       </div>
 
       <!-- Minutenprijzen per vliegtuigtype -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+      <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#334155]">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">Minutenprijs per vliegtuigtype</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Stel de prijs per minuut (€/min) in per toesteltype. Voeg hier ook eenvoudig toekomstige toestellen toe.</p>
+            <h2 class="text-lg font-bold text-[#f8fafc]">Minutenprijs per vliegtuigtype</h2>
+            <p class="text-xs sm:text-sm text-[#94a3b8]">Stel de prijs per minuut (€/min) in per toesteltype. Voeg hier ook eenvoudig toekomstige toestellen toe.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input
@@ -564,7 +595,7 @@
               id="new-rate-type"
               placeholder="Nieuw type (bv. PA28)"
               oninput="this.value=this.value.toUpperCase()"
-              class="px-3 py-2 rounded-xl border border-slate-300 font-mono uppercase w-40 focus:outline-none focus:ring-2 focus:ring-sky-500"
+              class="px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono uppercase w-40 focus:outline-none focus:ring-2 focus:ring-[#38bdf8]"
             >
             <input
               type="number"
@@ -572,12 +603,12 @@
               min="0"
               id="new-rate-price"
               placeholder="€/min (bv. 3.50)"
-              class="px-3 py-2 rounded-xl border border-slate-300 font-mono w-36 focus:outline-none focus:ring-2 focus:ring-sky-500"
+              class="px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono w-36 focus:outline-none focus:ring-2 focus:ring-[#38bdf8]"
             >
             <button
               type="button"
               onclick="addAircraftRate()"
-              class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition cursor-pointer shrink-0"
+              class="px-3.5 py-2 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#061322] text-xs font-bold shadow-sm transition cursor-pointer shrink-0"
             >
               + Toestel toevoegen
             </button>
@@ -588,21 +619,21 @@
       </div>
 
       <!-- Overzicht openstaande (en betaalde) vluchten op de factuur -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+      <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#334155]">
           <div>
-            <h2 class="text-lg font-bold text-slate-900">Factuuroverzicht vluchten</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Vink een vlucht aan als <strong>Betaald</strong> om deze direct uit het openstaande factuursaldo te verrekenen.</p>
+            <h2 class="text-lg font-bold text-[#f8fafc]">Factuuroverzicht vluchten</h2>
+            <p class="text-xs sm:text-sm text-[#94a3b8]">Vink een vlucht aan als <strong class="text-[#f8fafc]">Betaald</strong> om deze direct uit het openstaande factuursaldo te verrekenen.</p>
           </div>
-          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer bg-slate-50 border border-slate-200 px-3 py-2 rounded-xl">
-            <input type="checkbox" id="invoice-show-paid" onchange="renderInvoiceTab()" class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-200 cursor-pointer bg-[#0b1220] border border-[#334155] px-3 py-2 rounded-xl">
+            <input type="checkbox" id="invoice-show-paid" onchange="renderInvoiceTab()" class="w-4 h-4 rounded border-[#334155] bg-[#0b1220] text-emerald-500 focus:ring-emerald-400">
             <span>Toon ook reeds betaalde vluchten</span>
           </label>
         </div>
 
-        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <div class="overflow-x-auto border border-[#334155] rounded-xl bg-[#0b1220]">
           <table class="w-full text-xs sm:text-sm text-left border-collapse whitespace-nowrap">
-            <thead class="bg-slate-900 text-white">
+            <thead class="bg-[#0b1220] text-[#94a3b8] border-b border-[#334155]">
               <tr>
                 <th class="py-3 px-3">Datum</th>
                 <th class="py-3 px-3">Route (UTC)</th>
@@ -614,7 +645,141 @@
                 <th class="py-3 px-3 text-center">Betaald</th>
               </tr>
             </thead>
-            <tbody id="invoice-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+            <tbody id="invoice-tbody" class="divide-y divide-[#334155]/70 tabular-nums text-[#f8fafc]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TABBLAD 5: EASA GELDIGHEID & RECENCY ==================== -->
+    <section id="view-easa" class="hidden space-y-6">
+
+      <!-- Instellingen Skill Test / Laatste Renewal -->
+      <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#334155]">
+          <div class="min-w-0">
+            <h2 class="text-lg font-bold text-[#f8fafc]">EASA Part-FCL Geldigheid &amp; Passagiers-recency</h2>
+            <p class="text-xs sm:text-sm text-[#94a3b8]">Automatische controle van uw vlieguren, PIC-uren, landingen en instructievlucht op basis van uw Skill Test of laatste Revalidation/Renewal (FCL.740.A &amp; FCL.060).</p>
+          </div>
+          <span id="easa-overall-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-sky-500/20 text-[#38bdf8] border border-sky-400/40">
+            STATUS BEREKENEN
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="min-w-0">
+            <label for="easa-rating-scope" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Class Rating (EASA Part-FCL)</label>
+            <select id="easa-rating-scope" onchange="handleEASASettingChange()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+              <option value="SEP_TMG">SEP (Land) + TMG gecombineerd (FCL.740.A)</option>
+              <option value="SEP">Alleen SEP (Land) (PS28, C152, DR400, ...)</option>
+              <option value="TMG">Alleen TMG (SF25C Falke)</option>
+            </select>
+          </div>
+
+          <div class="min-w-0">
+            <label for="easa-test-date" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Datum Skill Test / Laatste Renewal</label>
+            <input type="date" id="easa-test-date" onchange="handleEASATestDateChange()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label for="easa-expiry-date" class="block text-xs font-semibold uppercase text-[#94a3b8] truncate">Vervaldatum Rating (Valid Until)</label>
+              <button type="button" onclick="recalculateEASAExpiryFromTestDate()" class="text-[11px] text-[#38bdf8] hover:underline font-semibold cursor-pointer shrink-0">+24 mnd</button>
+            </div>
+            <input type="date" id="easa-expiry-date" onchange="handleEASASettingChange()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-semibold focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+
+          <div class="min-w-0">
+            <label for="easa-ref-date" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Peildatum controle</label>
+            <input type="date" id="easa-ref-date" onchange="handleEASASettingChange()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-200 cursor-pointer bg-[#0b1220] border border-[#334155] px-3.5 py-2 rounded-xl">
+            <input type="checkbox" id="easa-manual-refresher" onchange="handleEASASettingChange()" class="w-4 h-4 rounded border-[#334155] bg-[#0b1220] text-emerald-500 focus:ring-emerald-400">
+            <span>Opfrisvlucht (min. 1u FI/CRI) of vrijstelling via Proficiency Check / Skill Test is afgerond</span>
+          </label>
+
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-200 cursor-pointer bg-[#0b1220] border border-[#334155] px-3.5 py-2 rounded-xl">
+            <input type="checkbox" id="easa-recency-pic-only" checked onchange="handleEASASettingChange()" class="w-4 h-4 rounded border-[#334155] bg-[#0b1220] text-[#38bdf8] focus:ring-[#38bdf8]">
+            <span>90-dagen regel: alleen landingen als PIC (solo/gezagvoerder) tellen</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Statusmelding indien vervaldatum verstreken is of bijna vervalt -->
+      <div id="easa-alert-box" class="hidden"></div>
+
+      <!-- 2 Hoofdkolommen: FCL.740.A Revalidation (12 mnd voor vervaldatum) & FCL.060 90-dagen Recency -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Kolom 1: FCL.740.A Revalidation by Experience -->
+        <div class="lg:col-span-7 bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[#334155]">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-[#f8fafc]">1. Verlenging op ervaring (FCL.740.A)</h3>
+              <p id="easa-window-label" class="text-xs text-[#94a3b8] mt-0.5">Referentievenster (laatste 12 maanden vóór vervaldatum): —</p>
+            </div>
+            <span id="easa-reval-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">
+              IN UITVOERING
+            </span>
+          </div>
+
+          <div id="easa-requirements-list" class="space-y-3"></div>
+
+          <div class="bg-[#0b1220] border border-[#334155] rounded-xl p-3.5 text-xs text-[#94a3b8] space-y-1.5">
+            <div class="font-bold text-[#f8fafc]">Alternatieve route — Proficiency Check (LPC) met examinator:</div>
+            <p id="easa-lpc-window-text">Indien u niet aan de 12 uren/landingen komt, kunt u binnen de laatste <strong>3 maanden vóór de vervaldatum</strong> een Proficiency Check afleggen bij een examinator (FE/CRE) met behoud van de oorspronkelijke vervaldatum.</p>
+          </div>
+        </div>
+
+        <!-- Kolom 2: FCL.060 90-dagen Passagiersregel -->
+        <div class="lg:col-span-5 bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[#334155]">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-[#f8fafc]">2. Passagiers meenemen (FCL.060)</h3>
+              <p id="easa-90d-window-label" class="text-xs text-[#94a3b8] mt-0.5">90-dagen regel: min. 3 starten &amp; landingen in de afgelopen 90 dagen</p>
+            </div>
+            <span id="easa-90d-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+              CURRENCT
+            </span>
+          </div>
+
+          <div id="easa-90d-cards" class="space-y-3"></div>
+
+          <div class="bg-[#0b1220] border border-[#334155] rounded-xl p-3.5 text-xs text-[#94a3b8] space-y-1">
+            <div class="font-bold text-[#f8fafc]">EASA Part-FCL FCL.060(b)(1) toelichting:</div>
+            <p>U mag enkel passagiers vervoeren als gezagvoerder (PIC) indien u in de voorafgaande <strong>90 dagen</strong> minstens <strong>3 starten en 3 landingen</strong> als <em>pilot flying</em> heeft uitgevoerd in dezelfde klasse (SEP of TMG). Voor nachtvluchten met passagiers geldt bijkomend minstens 1 nachtstart en -landing in de laatste 90 dagen (tenzij IR-houder).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meegetelde vluchten binnen het 12-maanden revalidatievenster -->
+      <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#334155]">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-[#f8fafc]">Meegetelde vluchten in het 12-maanden revalidatievenster</h3>
+            <p class="text-xs text-[#94a3b8]">Overzicht van alle logboekvluchten die binnen de 12 maanden vóór uw vervaldatum vallen voor de geselecteerde rating.</p>
+          </div>
+          <span id="easa-window-flights-count" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-[#0b1220] border border-[#334155] text-[#38bdf8]">0 vluchten</span>
+        </div>
+
+        <div class="overflow-x-auto border border-[#334155] rounded-xl bg-[#0b1220]">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse whitespace-nowrap">
+            <thead class="bg-[#0b1220] text-[#94a3b8] border-b border-[#334155]">
+              <tr>
+                <th class="py-2.5 px-3">Datum</th>
+                <th class="py-2.5 px-3">Route</th>
+                <th class="py-2.5 px-3">Toestel</th>
+                <th class="py-2.5 px-3">Klasse</th>
+                <th class="py-2.5 px-3 text-right">Totale tijd</th>
+                <th class="py-2.5 px-3 text-right">PIC tijd</th>
+                <th class="py-2.5 px-3 text-right">DUAL (FI/CRI)</th>
+                <th class="py-2.5 px-3 text-center">Landingen</th>
+              </tr>
+            </thead>
+            <tbody id="easa-flights-tbody" class="divide-y divide-[#334155]/70 tabular-nums text-[#f8fafc]"></tbody>
           </table>
         </div>
       </div>
@@ -622,92 +787,92 @@
   </main>
 
   <!-- Afdrukbare A4 Loadsheet container (zichtbaar bij printen) -->
-  <div id="print-loadsheet-area" class="hidden p-8 text-slate-900"></div>
+  <div id="print-loadsheet-area" class="hidden p-8 text-slate-900 bg-white"></div>
 
   <!-- Bewerkingsmodal voor het wijzigen van een vlucht in het Vluchtregister -->
-  <div id="edit-flight-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-[1px] p-4 no-print overflow-y-auto">
-    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-xl w-full p-5 sm:p-6 space-y-4 my-auto">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base sm:text-lg font-bold text-slate-900">Vlucht wijzigen in Vluchtregister</h3>
-        <button type="button" onclick="closeEditModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg cursor-pointer">✕</button>
+  <div id="edit-flight-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-[2px] p-4 no-print overflow-y-auto">
+    <div class="bg-[#1e293b] rounded-2xl shadow-2xl border border-[#334155] max-w-xl w-full p-5 sm:p-6 space-y-4 my-auto text-[#f8fafc]">
+      <div class="flex items-center justify-between border-b border-[#334155] pb-3">
+        <h3 class="text-base sm:text-lg font-bold text-[#f8fafc]">Vlucht wijzigen in Vluchtregister</h3>
+        <button type="button" onclick="closeEditModal()" class="text-[#94a3b8] hover:text-[#f8fafc] font-bold text-lg cursor-pointer">✕</button>
       </div>
 
       <input type="hidden" id="edit-id">
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div class="min-w-0">
-          <label for="edit-date" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Datum</label>
-          <input type="date" id="edit-date" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 bg-white">
+          <label for="edit-date" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Datum</label>
+          <input type="date" id="edit-date" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc]">
         </div>
         <div class="min-w-0">
-          <label for="edit-ac-type" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Vliegtuigtype</label>
-          <input type="text" id="edit-ac-type" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300">
+          <label for="edit-ac-type" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Vliegtuigtype</label>
+          <input type="text" id="edit-ac-type" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc]">
         </div>
         <div class="min-w-0">
-          <label for="edit-ac-reg" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Registratie</label>
-          <input type="text" id="edit-ac-reg" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono uppercase">
+          <label for="edit-ac-reg" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Registratie</label>
+          <input type="text" id="edit-ac-reg" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono uppercase">
         </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
         <div class="min-w-0">
-          <label for="edit-dep-place" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Vertrekplaats</label>
-          <input type="text" id="edit-dep-place" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono uppercase">
+          <label for="edit-dep-place" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Vertrekplaats</label>
+          <input type="text" id="edit-dep-place" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono uppercase">
         </div>
         <div class="min-w-0">
-          <label for="edit-dep-utc" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Vertrek (UTC)</label>
-          <input type="time" id="edit-dep-utc" oninput="recalculateEditDuration()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono bg-white">
+          <label for="edit-dep-utc" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Vertrek (UTC)</label>
+          <input type="time" id="edit-dep-utc" oninput="recalculateEditDuration()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono">
         </div>
         <div class="min-w-0">
-          <label for="edit-arr-place" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Aankomstplaats</label>
-          <input type="text" id="edit-arr-place" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono uppercase">
+          <label for="edit-arr-place" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Aankomstplaats</label>
+          <input type="text" id="edit-arr-place" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono uppercase">
         </div>
         <div class="min-w-0">
-          <label for="edit-arr-utc" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Aankomst (UTC)</label>
-          <input type="time" id="edit-arr-utc" oninput="recalculateEditDuration()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono bg-white">
+          <label for="edit-arr-utc" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Aankomst (UTC)</label>
+          <input type="time" id="edit-arr-utc" oninput="recalculateEditDuration()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono">
         </div>
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="min-w-0">
-          <label for="edit-duration" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Totale tijd</label>
-          <input type="text" id="edit-duration" placeholder="HH:MM" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono font-bold">
+          <label for="edit-duration" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Totale tijd</label>
+          <input type="text" id="edit-duration" placeholder="HH:MM" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono font-bold">
         </div>
         <div class="min-w-0">
-          <label for="edit-pic-time" class="block text-xs font-semibold uppercase text-slate-600 mb-1">PIC tijd</label>
-          <input type="text" id="edit-pic-time" placeholder="HH:MM" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono">
+          <label for="edit-pic-time" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">PIC tijd</label>
+          <input type="text" id="edit-pic-time" placeholder="HH:MM" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono">
         </div>
         <div class="min-w-0">
-          <label for="edit-dual-time" class="block text-xs font-semibold uppercase text-slate-600 mb-1">DUAL tijd</label>
-          <input type="text" id="edit-dual-time" placeholder="HH:MM" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono">
+          <label for="edit-dual-time" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">DUAL tijd</label>
+          <input type="text" id="edit-dual-time" placeholder="HH:MM" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono">
         </div>
         <div class="min-w-0">
-          <label for="edit-landings" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Landingen</label>
-          <input type="number" min="1" id="edit-landings" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300 font-mono">
+          <label for="edit-landings" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Landingen</label>
+          <input type="number" min="1" id="edit-landings" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono">
         </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div class="min-w-0">
-          <label for="edit-pic-name" class="block text-xs font-semibold uppercase text-slate-600 mb-1">NAAM(EN) PIC</label>
-          <input type="text" id="edit-pic-name" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300">
+          <label for="edit-pic-name" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">NAAM(EN) PIC</label>
+          <input type="text" id="edit-pic-name" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc]">
         </div>
         <div class="min-w-0">
-          <label for="edit-remarks" class="block text-xs font-semibold uppercase text-slate-600 mb-1">Opmerkingen</label>
-          <input type="text" id="edit-remarks" class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-300">
+          <label for="edit-remarks" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Opmerkingen</label>
+          <input type="text" id="edit-remarks" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc]">
         </div>
       </div>
 
-      <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 cursor-pointer pt-1">
-        <input type="checkbox" id="edit-settled" class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+      <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-200 cursor-pointer pt-1">
+        <input type="checkbox" id="edit-settled" class="w-4 h-4 rounded border-[#334155] bg-[#0b1220] text-emerald-500 focus:ring-emerald-400">
         <span>Vlucht is reeds afgerekend</span>
       </label>
 
-      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-        <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+      <div class="flex justify-end gap-2 pt-3 border-t border-[#334155]">
+        <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-sm font-semibold text-slate-200 hover:bg-slate-800 cursor-pointer">
           Annuleren
         </button>
-        <button type="button" onclick="saveEditedFlight()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-sm font-bold cursor-pointer">
+        <button type="button" onclick="saveEditedFlight()" class="px-4 py-2 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#061322] text-sm font-bold cursor-pointer">
           Wijzig / Opslaan
         </button>
       </div>
@@ -745,6 +910,7 @@
     const STORAGE_KEY_FLIGHTS = 'flightdeck_nl_flights_v5';
     const STORAGE_KEY_ACTIVE = 'flightdeck_nl_active_flight_v1';
     const STORAGE_KEY_RATES = 'flightdeck_nl_aircraft_rates_v1';
+    const STORAGE_KEY_EASA = 'flightdeck_nl_easa_settings_v1';
 
     const DEFAULT_AIRCRAFT_RATES = {
       PS28: 2.50,
@@ -755,11 +921,14 @@
 
     const AIRCRAFT_WB_SPECS = {
       DR400: {
+        id: 'DR400',
         name: 'Robin DR400/180',
         defaultReg: 'OO-NTB',
         armUnit: 'mm',
         momUnit: 'mmkg',
+        armDecimals: 1,
         dow: 608.3,
+        dowArm: 312.95,
         dowMoment: 190367,
         armPilot: 408.94,
         armFront: 408.94,
@@ -774,26 +943,34 @@
         maxTraffic: null,
         hasRearSeat: true,
         frontLabel: 'Voorpassagier (kg)',
-        envelope: {
-          xMin: 150,
-          xMax: 550,
-          yMin: 550,
-          yMax: 1050,
-          polygon: [
-            [200, 600],
-            [200, 850],
-            [280, 1000],
-            [500, 1000],
-            [500, 600]
-          ]
-        }
+        cgAft: 564,
+        utilityMaxMass: 910,
+        fwdLimitAtMass(mass) {
+          if (mass <= 750) return 205;
+          if (mass >= 1000) return 428;
+          return 205 + ((mass - 750) / 250) * (428 - 205);
+        },
+        utilityMaxMassAtCg(cg) {
+          if (cg < 205 || cg > 564) return null;
+          if (cg >= 428) return 910;
+          return 750 + ((cg - 205) / (428 - 205)) * (910 - 750);
+        },
+        cgAxisMin: 150,
+        cgAxisMax: 600,
+        cgTickStep: 50,
+        massAxisMin: 600,
+        massAxisMax: 1050,
+        massTickStep: 50
       },
       SF25C: {
+        id: 'SF25C',
         name: 'Falke SF25C (TMG)',
         defaultReg: 'PH-1271',
         armUnit: 'm',
         momUnit: 'mkg',
+        armDecimals: 3,
         dow: 467.3,
+        dowArm: 2.266,
         dowMoment: 467.3 * 2.266,
         armPilot: 1.88,
         armFront: 1.88,
@@ -808,18 +985,20 @@
         maxTraffic: 180,
         hasRearSeat: false,
         frontLabel: 'Passagier / Instructeur (kg)',
-        envelope: {
-          xMin: 2.08,
-          xMax: 2.32,
-          yMin: 440,
-          yMax: 680,
-          polygon: [
-            [2.13, 460],
-            [2.13, 650],
-            [2.27, 650],
-            [2.27, 460]
-          ]
-        }
+        cgAft: 2.334,
+        utilityMaxMass: null,
+        fwdLimitAtMass() {
+          return 2.143;
+        },
+        utilityMaxMassAtCg() {
+          return null;
+        },
+        cgAxisMin: 2.10,
+        cgAxisMax: 2.38,
+        cgTickStep: 0.04,
+        massAxisMin: 450,
+        massAxisMax: 680,
+        massTickStep: 25
       }
     };
 
@@ -884,6 +1063,14 @@
     let activeFlight = null;
     let isStartTimeLocked = false;
     let aircraftRates = { ...DEFAULT_AIRCRAFT_RATES };
+    let easaSettings = {
+      ratingScope: 'SEP_TMG',
+      testDate: '2026-10-27',
+      expiryDate: '2028-10-31',
+      refDate: '',
+      manualRefresher: false,
+      recencyPicOnly: true
+    };
     let latestWBResult = null;
     let toastTimeout = null;
 
@@ -901,12 +1088,14 @@
         loadRatesFromStorage();
         loadFlightsFromStorage();
         loadActiveFlightFromStorage();
+        loadEASASettingsFromStorage(todayUTC);
 
         selectWBAircraft('DR400');
         updateUTCClockAndStartTime();
         recalculateFlightDurationPreview();
         renderLogbook();
         renderInvoiceTab();
+        renderEASATab();
 
         setInterval(updateUTCClockAndStartTime, 1000);
       } catch (err) {
@@ -914,7 +1103,6 @@
       }
     });
 
-    // Herbereken layout netjes bij 90° draaien van iPad of iPhone
     window.addEventListener('orientationchange', () => {
       setTimeout(() => {
         calculateWB();
@@ -927,13 +1115,15 @@
         wb: document.getElementById('view-wb'),
         flight: document.getElementById('view-flight'),
         logbook: document.getElementById('view-logbook'),
-        invoice: document.getElementById('view-invoice')
+        invoice: document.getElementById('view-invoice'),
+        easa: document.getElementById('view-easa')
       };
       const buttons = {
         wb: document.getElementById('tab-btn-wb'),
         flight: document.getElementById('tab-btn-flight'),
         logbook: document.getElementById('tab-btn-logbook'),
-        invoice: document.getElementById('tab-btn-invoice')
+        invoice: document.getElementById('tab-btn-invoice'),
+        easa: document.getElementById('tab-btn-easa')
       };
 
       Object.keys(views).forEach((key) => {
@@ -941,16 +1131,17 @@
         const isActive = key === tabName;
         views[key].classList.toggle('hidden', !isActive);
         if (isActive) {
-          buttons[key].classList.remove('text-slate-400', 'hover:text-white', 'border-transparent');
-          buttons[key].classList.add('bg-slate-800', 'text-white', 'border-sky-400');
+          buttons[key].classList.remove('text-[#94a3b8]', 'hover:text-[#f8fafc]', 'border-transparent');
+          buttons[key].classList.add('bg-[#1e293b]', 'text-[#f8fafc]', 'border-[#38bdf8]');
         } else {
-          buttons[key].classList.remove('bg-slate-800', 'text-white', 'border-sky-400');
-          buttons[key].classList.add('text-slate-400', 'hover:text-white', 'border-transparent');
+          buttons[key].classList.remove('bg-[#1e293b]', 'text-[#f8fafc]', 'border-[#38bdf8]');
+          buttons[key].classList.add('text-[#94a3b8]', 'hover:text-[#f8fafc]', 'border-transparent');
         }
       });
 
       if (tabName === 'logbook') renderLogbook();
       if (tabName === 'invoice') renderInvoiceTab();
+      if (tabName === 'easa') renderEASATab();
       if (tabName === 'wb') calculateWB();
     }
 
@@ -958,15 +1149,15 @@
       const banner = document.getElementById('toast-banner');
       if (!banner) return;
       const styles = {
-        success: 'bg-emerald-50 border-emerald-300 text-emerald-900',
-        error: 'bg-rose-50 border-rose-300 text-rose-900',
-        info: 'bg-sky-50 border-sky-300 text-sky-900'
+        success: 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200',
+        error: 'bg-rose-500/20 border-rose-400/50 text-rose-200',
+        info: 'bg-sky-500/20 border-[#38bdf8]/50 text-sky-200'
       };
-      banner.className = `max-w-6xl mx-auto px-4 mt-3 no-print`;
+      banner.className = 'max-w-6xl mx-auto px-4 mt-3 no-print';
       banner.innerHTML = `
-        <div class="rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-sm flex items-center justify-between gap-3 ${styles[type] || styles.info}">
+        <div class="rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-md flex items-center justify-between gap-3 ${styles[type] || styles.info}">
           <span>${escapeHtml(message)}</span>
-          <button type="button" onclick="hideToast()" class="text-xs font-bold opacity-70 hover:opacity-100 cursor-pointer shrink-0">✕</button>
+          <button type="button" onclick="hideToast()" class="text-xs font-bold opacity-80 hover:opacity-100 cursor-pointer shrink-0">✕</button>
         </div>
       `;
       banner.classList.remove('hidden');
@@ -1041,10 +1232,10 @@
       if (!badge) return;
       if (isStartTimeLocked) {
         badge.textContent = activeFlight ? 'Vastgezet (vlucht gestart)' : 'Handmatig / vastgezet';
-        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
       } else {
         badge.textContent = 'Volgt actuele UTC';
-        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
       }
     }
 
@@ -1180,9 +1371,7 @@
         } else {
           localStorage.removeItem(STORAGE_KEY_ACTIVE);
         }
-      } catch (e) {
-        // Negeer opslagfout
-      }
+      } catch (e) {}
     }
 
     function loadActiveFlightFromStorage() {
@@ -1206,9 +1395,7 @@
           if (parsed.landings && document.getElementById('flight-landings')) document.getElementById('flight-landings').value = parsed.landings;
           if (parsed.remarks !== undefined && document.getElementById('flight-remarks')) document.getElementById('flight-remarks').value = parsed.remarks;
         }
-      } catch (e) {
-        // Negeer fout
-      }
+      } catch (e) {}
       renderActiveFlightBanner();
       updateStartTimeStatusBadge();
     }
@@ -1318,12 +1505,13 @@
 
       renderLogbook();
       renderInvoiceTab();
+      renderEASATab();
       switchMainTab('logbook');
       showToast(`Vlucht ${acReg} (${duration} UTC) opgeslagen in het Vluchtregister.`, 'success');
     }
 
     // =========================================================================
-    // WEIGHT & BALANCE + A4 LOADSHEET
+    // WEIGHT & BALANCE + CG ENVELOPPE (DR400 & SF25C) + A4 LOADSHEET
     // =========================================================================
     function selectWBAircraft(typeKey) {
       if (!AIRCRAFT_WB_SPECS[typeKey]) return;
@@ -1334,11 +1522,11 @@
       const btnSF = document.getElementById('wb-ac-SF25C');
       if (btnDR && btnSF) {
         if (typeKey === 'DR400') {
-          btnDR.className = 'p-3.5 rounded-xl border-2 border-sky-500 bg-sky-50 text-left transition cursor-pointer';
-          btnSF.className = 'p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-slate-300 text-left transition cursor-pointer';
+          btnDR.className = 'p-3.5 rounded-xl border-2 border-[#38bdf8] bg-sky-500/10 text-left transition cursor-pointer';
+          btnSF.className = 'p-3.5 rounded-xl border-2 border-[#334155] bg-[#0b1220] hover:border-slate-500 text-left transition cursor-pointer';
         } else {
-          btnSF.className = 'p-3.5 rounded-xl border-2 border-sky-500 bg-sky-50 text-left transition cursor-pointer';
-          btnDR.className = 'p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:border-slate-300 text-left transition cursor-pointer';
+          btnSF.className = 'p-3.5 rounded-xl border-2 border-[#38bdf8] bg-sky-500/10 text-left transition cursor-pointer';
+          btnDR.className = 'p-3.5 rounded-xl border-2 border-[#334155] bg-[#0b1220] hover:border-slate-500 text-left transition cursor-pointer';
         }
       }
 
@@ -1367,18 +1555,24 @@
       calculateWB();
     }
 
-    function isPointInPolygon(x, y, polygon) {
-      let inside = false;
-      for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-        const xi = polygon[i][0];
-        const yi = polygon[i][1];
-        const xj = polygon[j][0];
-        const yj = polygon[j][1];
-        const intersect = ((yi > y) !== (yj > y)) &&
-          (x < ((xj - xi) * (y - yi)) / ((yj - yi) || 1e-9) + xi);
-        if (intersect) inside = !inside;
+    function evaluateWBPoint(mass, cg, spec, checkMass = true) {
+      const fwdLim = spec.fwdLimitAtMass(mass);
+      const aftLim = spec.cgAft;
+      const cgOk = cg >= fwdLim && cg <= aftLim;
+      const massOk = !checkMass || mass <= spec.mtow;
+      let category = '';
+      if (cgOk && massOk && spec.utilityMaxMass !== null) {
+        const utilMax = spec.utilityMaxMassAtCg(cg);
+        category = (utilMax !== null && mass <= utilMax) ? 'Utility' : 'Normal';
       }
-      return inside;
+      return {
+        ok: cgOk && massOk,
+        cgOk,
+        massOk,
+        fwdLim,
+        aftLim,
+        category
+      };
     }
 
     function calculateWB() {
@@ -1436,6 +1630,9 @@
       const lwMoment = towMoment - tripFuelMoment;
       const lwArm = lwMass > 0 ? lwMoment / lwMass : 0;
 
+      const towEval = evaluateWBPoint(towMass, towArm, spec, true);
+      const lwEval = evaluateWBPoint(lwMass, lwArm, spec, true);
+
       const warnings = [];
       if (fuelLiters > spec.maxFuelLiters) {
         warnings.push(`Brandstof (${fuelLiters} L) overschrijdt de maximumcapaciteit van ${spec.maxFuelLiters} L.`);
@@ -1443,45 +1640,59 @@
       if (spec.maxTraffic !== null && trafficMass > spec.maxTraffic) {
         warnings.push(`Verkeerslast (${trafficMass.toFixed(1)} kg) overschrijdt het maximum van ${spec.maxTraffic} kg.`);
       }
-      if (towMass > spec.mtow) {
+      if (!towEval.massOk) {
         warnings.push(`Startmassa TOW (${towMass.toFixed(1)} kg) overschrijdt MTOW (${spec.mtow} kg).`);
       }
-      if (lwMass > spec.mlw) {
+      if (!lwEval.massOk) {
         warnings.push(`Landingsmassa LW (${lwMass.toFixed(1)} kg) overschrijdt MLW (${spec.mlw} kg).`);
       }
       if (tripFuelMass > fuelMass) {
         warnings.push(`Verbruikte brandstof (${tripFuelMass.toFixed(1)} kg) is hoger dan de startbrandstof (${fuelMass.toFixed(1)} kg).`);
       }
-
-      const towInEnv = isPointInPolygon(towArm, towMass, spec.envelope.polygon);
-      const lwInEnv = isPointInPolygon(lwArm, lwMass, spec.envelope.polygon);
-      if (!towInEnv) {
-        warnings.push(`Zwaartepunt bij start (TOW CG ${towArm.toFixed(spec.armUnit === 'mm' ? 1 : 3)} ${spec.armUnit}) ligt buiten de enveloppe.`);
+      if (!towEval.cgOk) {
+        warnings.push(`Zwaartepunt bij start (TOW CG ${towArm.toFixed(spec.armDecimals)} ${spec.armUnit}) ligt buiten de enveloppe (${towEval.fwdLim.toFixed(spec.armDecimals)} – ${towEval.aftLim.toFixed(spec.armDecimals)} ${spec.armUnit}).`);
       }
-      if (!lwInEnv) {
-        warnings.push(`Zwaartepunt bij landing (LW CG ${lwArm.toFixed(spec.armUnit === 'mm' ? 1 : 3)} ${spec.armUnit}) ligt buiten de enveloppe.`);
+      if (!lwEval.cgOk) {
+        warnings.push(`Zwaartepunt bij landing (LW CG ${lwArm.toFixed(spec.armDecimals)} ${spec.armUnit}) ligt buiten de enveloppe (${lwEval.fwdLim.toFixed(spec.armDecimals)} – ${lwEval.aftLim.toFixed(spec.armDecimals)} ${spec.armUnit}).`);
       }
 
       const badgeEl = document.getElementById('wb-status-badge');
+      const catPillEl = document.getElementById('wb-category-pill');
       const warnEl = document.getElementById('wb-warnings');
+
       if (badgeEl) {
         if (warnings.length === 0) {
-          badgeEl.textContent = 'BINNEN LIMIETEN';
-          badgeEl.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+          badgeEl.textContent = `BINNEN LIMIETEN${towEval.category ? ' (' + towEval.category.toUpperCase() + ')' : ''}`;
+          badgeEl.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
         } else {
           badgeEl.textContent = 'LIMIET OVERSCHREDEN';
-          badgeEl.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200';
+          badgeEl.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
         }
       }
+
+      if (catPillEl) {
+        if (spec.id === 'DR400') {
+          catPillEl.classList.remove('hidden');
+          catPillEl.textContent = towEval.ok ? `${towEval.category.toUpperCase()} CATEGORY` : 'BUITEN LIMIET';
+          catPillEl.className = towEval.ok
+            ? (towEval.category === 'Utility'
+              ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+              : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-[#38bdf8] border border-sky-400/40')
+            : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        } else {
+          catPillEl.classList.add('hidden');
+        }
+      }
+
       if (warnEl) {
         warnEl.innerHTML = warnings.map((w) => `
-          <div class="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2 text-xs font-semibold text-rose-800">
+          <div class="rounded-xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2 text-xs font-semibold text-rose-200">
             ⚠ ${escapeHtml(w)}
           </div>
         `).join('');
       }
 
-      const fmtArm = (val) => val.toFixed(spec.armUnit === 'mm' ? 1 : 3);
+      const fmtArm = (val) => val.toFixed(spec.armDecimals);
       const fmtMom = (val) => spec.momUnit === 'mmkg' ? Math.round(val).toLocaleString('nl-BE') : val.toFixed(2);
 
       const rows = [
@@ -1489,13 +1700,13 @@
         { label: spec.hasRearSeat ? 'Voorpassagier' : 'Passagier / Instructeur', mass: wFront, arm: spec.armFront, mom: mFront, cls: '' },
         ...(spec.hasRearSeat ? [{ label: 'Achterbank', mass: wRear, arm: spec.armRear, mom: mRear, cls: '' }] : []),
         { label: 'Bagage', mass: wBag, arm: spec.armBag, mom: mBag, cls: '' },
-        { label: 'Totale verkeerslast (Traffic Load)', mass: trafficMass, arm: trafficArm, mom: trafficMoment, cls: 'bg-slate-50 font-bold' },
+        { label: 'Totale verkeerslast (Traffic Load)', mass: trafficMass, arm: trafficArm, mom: trafficMoment, cls: 'bg-[#1e293b]/80 font-bold text-[#f8fafc]' },
         { label: 'Dry Operating Weight (DOW)', mass: dowMass, arm: dowArm, mom: dowMoment, cls: '' },
-        { label: 'Zero Fuel Weight (ZFW)', mass: zfwMass, arm: zfwArm, mom: zfwMoment, cls: 'bg-slate-50 font-bold' },
+        { label: 'Zero Fuel Weight (ZFW)', mass: zfwMass, arm: zfwArm, mom: zfwMoment, cls: 'bg-[#1e293b]/80 font-bold text-[#f8fafc]' },
         { label: `Brandstof start (${fuelLiters} L)`, mass: fuelMass, arm: spec.armFuel, mom: fuelMoment, cls: '' },
-        { label: 'Take-Off Weight (TOW)', mass: towMass, arm: towArm, mom: towMoment, cls: 'bg-sky-50 font-bold text-sky-950' },
-        { label: `Reisbrandstof (${durHHMM} / ${tripHours.toFixed(1)} u)`, mass: -tripFuelMass, arm: spec.armFuel, mom: -tripFuelMoment, cls: 'text-slate-600' },
-        { label: 'Landing Weight (LW)', mass: lwMass, arm: lwArm, mom: lwMoment, cls: 'bg-emerald-50/70 font-bold text-emerald-950' }
+        { label: 'Take-Off Weight (TOW)', mass: towMass, arm: towArm, mom: towMoment, cls: 'bg-sky-500/15 font-bold text-[#38bdf8]' },
+        { label: `Reisbrandstof (${durHHMM} / ${tripHours.toFixed(1)} u)`, mass: -tripFuelMass, arm: spec.armFuel, mom: -tripFuelMoment, cls: 'text-[#94a3b8]' },
+        { label: 'Landing Weight (LW)', mass: lwMass, arm: lwArm, mom: lwMoment, cls: 'bg-emerald-500/15 font-bold text-emerald-300' }
       ];
 
       const tbodyEl = document.getElementById('wb-table-body');
@@ -1542,70 +1753,142 @@
         lwMass,
         lwArm,
         lwMoment,
-        towInEnv,
-        lwInEnv,
+        towEval,
+        lwEval,
         warnings,
         rows,
         fmtArm,
         fmtMom
       };
 
-      renderCGEnvelopeChart(latestWBResult);
-    }
-
-    function renderCGEnvelopeChart(res) {
+      const svgMarkup = buildCGEnvelopeSVG(latestWBResult);
       const container = document.getElementById('wb-cg-chart');
+      if (container) container.innerHTML = svgMarkup;
+
       const summaryEl = document.getElementById('wb-cg-summary');
-      if (!container) return;
-
-      const { spec, zfwArm, zfwMass, towArm, towMass, lwArm, lwMass, towInEnv, lwInEnv } = res;
-      const env = spec.envelope;
-
-      const svgW = 360;
-      const svgH = 220;
-      const padL = 46;
-      const padR = 16;
-      const padT = 16;
-      const padB = 32;
-      const plotW = svgW - padL - padR;
-      const plotH = svgH - padT - padB;
-
-      const mapX = (x) => padL + ((x - env.xMin) / (env.xMax - env.xMin)) * plotW;
-      const mapY = (y) => padT + plotH - ((y - env.yMin) / (env.yMax - env.yMin)) * plotH;
-
-      const polyPoints = env.polygon.map(([x, y]) => `${mapX(x).toFixed(1)},${mapY(y).toFixed(1)}`).join(' ');
-
-      const zfwPt = [mapX(zfwArm), mapY(zfwMass)];
-      const towPt = [mapX(towArm), mapY(towMass)];
-      const lwPt = [mapX(lwArm), mapY(lwMass)];
-
-      container.innerHTML = `
-        <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-auto bg-white rounded-lg border border-slate-200">
-          <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-          <polygon points="${polyPoints}" fill="rgba(16, 185, 129, 0.16)" stroke="#059669" stroke-width="2"/>
-          <polyline points="${zfwPt[0].toFixed(1)},${zfwPt[1].toFixed(1)} ${towPt[0].toFixed(1)},${towPt[1].toFixed(1)} ${lwPt[0].toFixed(1)},${lwPt[1].toFixed(1)}" fill="none" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="4 3"/>
-
-          <circle cx="${zfwPt[0].toFixed(1)}" cy="${zfwPt[1].toFixed(1)}" r="4.5" fill="#64748b"/>
-          <text x="${(zfwPt[0] + 6).toFixed(1)}" y="${(zfwPt[1] + 3).toFixed(1)}" font-size="10" font-weight="700" fill="#475569">ZFW</text>
-
-          <circle cx="${towPt[0].toFixed(1)}" cy="${towPt[1].toFixed(1)}" r="5" fill="${towInEnv ? '#0284c7' : '#e11d48'}"/>
-          <text x="${(towPt[0] + 6).toFixed(1)}" y="${(towPt[1] - 4).toFixed(1)}" font-size="10" font-weight="700" fill="${towInEnv ? '#0369a1' : '#be123c'}">TOW</text>
-
-          <circle cx="${lwPt[0].toFixed(1)}" cy="${lwPt[1].toFixed(1)}" r="5" fill="${lwInEnv ? '#059669' : '#e11d48'}"/>
-          <text x="${(lwPt[0] + 6).toFixed(1)}" y="${(lwPt[1] + 10).toFixed(1)}" font-size="10" font-weight="700" fill="${lwInEnv ? '#047857' : '#be123c'}">LW</text>
-
-          <text x="${padL + plotW / 2}" y="${svgH - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">CG (${spec.armUnit})</text>
-          <text x="12" y="${padT + plotH / 2}" text-anchor="middle" font-size="10" font-weight="700" fill="#475569" transform="rotate(-90 12 ${padT + plotH / 2})">Massa (kg)</text>
-        </svg>
-      `;
-
       if (summaryEl) {
         summaryEl.innerHTML = `
-          <div class="flex justify-between"><span>ZFW:</span><span class="font-mono font-semibold">${zfwMass.toFixed(1)} kg @ ${res.fmtArm(zfwArm)} ${spec.armUnit}</span></div>
-          <div class="flex justify-between"><span>TOW:</span><span class="font-mono font-semibold ${towInEnv ? 'text-sky-700' : 'text-rose-700'}">${towMass.toFixed(1)} kg @ ${res.fmtArm(towArm)} ${spec.armUnit}</span></div>
-          <div class="flex justify-between"><span>LW:</span><span class="font-mono font-semibold ${lwInEnv ? 'text-emerald-700' : 'text-rose-700'}">${lwMass.toFixed(1)} kg @ ${res.fmtArm(lwArm)} ${spec.armUnit}</span></div>
+          <div class="flex justify-between"><span>ZFW:</span><span class="font-mono font-semibold text-teal-300">${zfwMass.toFixed(1)} kg @ ${fmtArm(zfwArm)} ${spec.armUnit}</span></div>
+          <div class="flex justify-between"><span>TOW:</span><span class="font-mono font-semibold ${towEval.ok ? 'text-[#38bdf8]' : 'text-rose-400'}">${towMass.toFixed(1)} kg @ ${fmtArm(towArm)} ${spec.armUnit}${towEval.category ? ' (' + towEval.category + ')' : ''}</span></div>
+          <div class="flex justify-between"><span>LW:</span><span class="font-mono font-semibold ${lwEval.ok ? 'text-amber-300' : 'text-rose-400'}">${lwMass.toFixed(1)} kg @ ${fmtArm(lwArm)} ${spec.armUnit}</span></div>
         `;
       }
+    }
+
+    function buildCGEnvelopeSVG(res) {
+      const { spec, dowArm, dowMass, zfwArm, zfwMass, towArm, towMass, lwArm, lwMass, towEval } = res;
+      const W = 720;
+      const H = 450;
+      const padL = 64;
+      const padR = 24;
+      const padT = 36;
+      const padB = 52;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const xScale = (cg) => padL + ((cg - spec.cgAxisMin) / (spec.cgAxisMax - spec.cgAxisMin)) * plotW;
+      const yScale = (m) => padT + plotH - ((m - spec.massAxisMin) / (spec.massAxisMax - spec.massAxisMin)) * plotH;
+
+      let gridHtml = '';
+      for (let x = spec.cgAxisMin; x <= spec.cgAxisMax + 1e-6; x += spec.cgTickStep) {
+        const px = xScale(x);
+        const lbl = spec.id === 'DR400' ? x.toFixed(0) : x.toFixed(2);
+        gridHtml += `<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${padT + plotH}" stroke="#e2e8f0" stroke-width="1"/>`;
+        gridHtml += `<text x="${px.toFixed(1)}" y="${padT + plotH + 16}" text-anchor="middle" font-size="10.5" fill="#334155">${lbl}</text>`;
+      }
+      for (let y = spec.massAxisMin; y <= spec.massAxisMax + 1e-6; y += spec.massTickStep) {
+        const py = yScale(y);
+        gridHtml += `<line x1="${padL}" y1="${py.toFixed(1)}" x2="${padL + plotW}" y2="${py.toFixed(1)}" stroke="#e2e8f0" stroke-width="1"/>`;
+        gridHtml += `<text x="${padL - 8}" y="${(py + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#334155">${y.toFixed(0)}</text>`;
+      }
+
+      let envHtml = '';
+      if (spec.id === 'DR400') {
+        const normalPts = [
+          [205, spec.massAxisMin],
+          [205, 750],
+          [428, 1000],
+          [564, 1000],
+          [564, spec.massAxisMin]
+        ].map(([cx, cy]) => `${xScale(cx).toFixed(1)},${yScale(cy).toFixed(1)}`).join(' ');
+
+        const utilPts = [
+          [205, spec.massAxisMin],
+          [205, 750],
+          [428, 910],
+          [564, 910],
+          [564, spec.massAxisMin]
+        ].map(([cx, cy]) => `${xScale(cx).toFixed(1)},${yScale(cy).toFixed(1)}`).join(' ');
+
+        envHtml = `
+          <polygon points="${normalPts}" fill="#dbeafe" fill-opacity="0.78" stroke="#1d4ed8" stroke-width="2"/>
+          <polygon points="${utilPts}" fill="#dcfce7" fill-opacity="0.72" stroke="#15803d" stroke-width="1.8" stroke-dasharray="5,3"/>
+          <text x="${xScale(496).toFixed(1)}" y="${yScale(955).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">NORMAL CATEGORY</text>
+          <text x="${xScale(496).toFixed(1)}" y="${yScale(810).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">UTILITY CATEGORY</text>
+          <text x="${xScale(428).toFixed(1)}" y="${padT - 6}" text-anchor="middle" font-size="10" font-weight="600" fill="#1d4ed8">428 mm @ 1000 kg</text>
+          <text x="${xScale(564).toFixed(1)}" y="${padT - 6}" text-anchor="middle" font-size="10" font-weight="600" fill="#1d4ed8">Aft 564 mm</text>
+        `;
+      } else {
+        const envX = xScale(2.143);
+        const envW = xScale(spec.cgAft) - envX;
+        const envYTop = yScale(spec.mtow);
+        const envH = yScale(spec.massAxisMin) - envYTop;
+        envHtml = `
+          <rect x="${envX.toFixed(1)}" y="${envYTop.toFixed(1)}" width="${envW.toFixed(1)}" height="${envH.toFixed(1)}" fill="#dbeafe" fill-opacity="0.78" stroke="#1d4ed8" stroke-width="2"/>
+          <line x1="${padL}" y1="${envYTop.toFixed(1)}" x2="${padL + plotW}" y2="${envYTop.toFixed(1)}" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5,4"/>
+          <text x="${padL + plotW - 6}" y="${(envYTop - 5).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="700" fill="#b91c1c">Max massa: ${spec.mtow} kg</text>
+          <text x="${envX.toFixed(1)}" y="${padT - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">Fwd 2,143 m</text>
+          <text x="${(envX + envW).toFixed(1)}" y="${padT - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">Aft 2,334 m</text>
+        `;
+      }
+
+      const zfwPt = { x: xScale(zfwArm), y: yScale(zfwMass) };
+      const towPt = { x: xScale(towArm), y: yScale(towMass) };
+      const lwPt  = { x: xScale(lwArm),  y: yScale(lwMass) };
+      const dowPt = { x: xScale(dowArm), y: yScale(dowMass) };
+      const dowVisible = dowMass >= spec.massAxisMin;
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto bg-white rounded-lg border border-slate-300">
+          <text x="${W / 2}" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">
+            ${escapeHtml(spec.name)} (${escapeHtml(res.reg)}) — CG Envelop (${spec.armUnit} vs. kg)
+          </text>
+          <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#f8fafc" stroke="#64748b" stroke-width="1"/>
+          ${gridHtml}
+          ${envHtml}
+
+          <polyline points="${zfwPt.x.toFixed(1)},${zfwPt.y.toFixed(1)} ${towPt.x.toFixed(1)},${towPt.y.toFixed(1)} ${lwPt.x.toFixed(1)},${lwPt.y.toFixed(1)}" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+
+          ${dowVisible ? `
+            <rect x="${(dowPt.x - 4).toFixed(1)}" y="${(dowPt.y - 4).toFixed(1)}" width="8" height="8" fill="#475569"/>
+            <text x="${(dowPt.x + 8).toFixed(1)}" y="${(dowPt.y + 4).toFixed(1)}" font-size="10.5" font-weight="600" fill="#334155">
+              DOW (${dowMass.toFixed(1)} kg @ ${dowArm.toFixed(spec.armDecimals)})
+            </text>
+          ` : ''}
+
+          <circle cx="${zfwPt.x.toFixed(1)}" cy="${zfwPt.y.toFixed(1)}" r="4.5" fill="#0f766e" stroke="#ffffff" stroke-width="1"/>
+          <text x="${(zfwPt.x - 6).toFixed(1)}" y="${(zfwPt.y + 15).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="700" fill="#0f766e">
+            ZFW (${zfwMass.toFixed(1)} kg @ ${zfwArm.toFixed(spec.armDecimals)})
+          </text>
+
+          <polygon points="${towPt.x.toFixed(1)},${(towPt.y - 5.5).toFixed(1)} ${(towPt.x - 5.5).toFixed(1)},${(towPt.y + 4.5).toFixed(1)} ${(towPt.x + 5.5).toFixed(1)},${(towPt.y + 4.5).toFixed(1)}" fill="${towEval.ok ? '#15803d' : '#dc2626'}" stroke="#ffffff" stroke-width="1"/>
+          <text x="${(towPt.x + 8).toFixed(1)}" y="${(towPt.y - 4).toFixed(1)}" font-size="10.5" font-weight="700" fill="${towEval.ok ? '#15803d' : '#dc2626'}">
+            TOW (${towMass.toFixed(1)} kg @ ${towArm.toFixed(spec.armDecimals)})
+          </text>
+
+          <polygon points="${lwPt.x.toFixed(1)},${(lwPt.y - 5).toFixed(1)} ${(lwPt.x + 5).toFixed(1)},${lwPt.y.toFixed(1)} ${lwPt.x.toFixed(1)},${(lwPt.y + 5).toFixed(1)} ${(lwPt.x - 5).toFixed(1)},${lwPt.y.toFixed(1)}" fill="#d97706" stroke="#ffffff" stroke-width="1"/>
+          <text x="${(lwPt.x + 8).toFixed(1)}" y="${(lwPt.y + 13).toFixed(1)}" font-size="10.5" font-weight="700" fill="#b45309">
+            LW (${lwMass.toFixed(1)} kg @ ${lwArm.toFixed(spec.armDecimals)})
+          </text>
+
+          <text x="${padL + plotW / 2}" y="${H - 12}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">
+            Zwaartepunt / CG achter Datum (${spec.armUnit})
+          </text>
+          <text x="18" y="${padT + plotH / 2}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a" transform="rotate(-90 18 ${padT + plotH / 2})">
+            Massa (kg)
+          </text>
+        </svg>
+      `;
     }
 
     function transferWBToFlightTab() {
@@ -1654,9 +1937,7 @@
       }
       try {
         localStorage.setItem(counterKey, JSON.stringify(counters));
-      } catch (e) {
-        // Negeer als localStorage vol of geblokkeerd is
-      }
+      } catch (e) {}
 
       const baseName = `${euDate} - ${reg} - ${from} - ${to}`;
       return seq > 1 ? `${baseName} - ${String(seq).padStart(2, '0')}` : baseName;
@@ -1668,8 +1949,11 @@
       const printArea = document.getElementById('print-loadsheet-area');
       if (!res || !printArea) return;
 
-      const statusText = res.warnings.length === 0 ? 'WITHIN LIMITS / BINNEN LIMIETEN' : 'OUT OF LIMITS / LIMIET OVERSCHREDEN';
+      const statusText = res.warnings.length === 0
+        ? `WITHIN LIMITS${res.towEval.category ? ' (' + res.towEval.category.toUpperCase() + ')' : ''}`
+        : 'OUT OF LIMITS / LIMIET OVERSCHREDEN';
       const pdfName = buildLoadsheetPdfFilename(res);
+      const printSvg = buildCGEnvelopeSVG(res);
 
       printArea.innerHTML = `
         <div class="border-b-2 border-slate-900 pb-4 mb-5 flex items-start justify-between">
@@ -1711,10 +1995,14 @@
           </tbody>
         </table>
 
-        <div class="grid grid-cols-3 gap-4 text-xs border border-slate-200 rounded-lg p-3">
+        <div class="grid grid-cols-3 gap-4 text-xs border border-slate-200 rounded-lg p-3 mb-5">
           <div><strong>ZFW:</strong> ${res.zfwMass.toFixed(1)} kg (${res.fmtArm(res.zfwArm)} ${res.spec.armUnit})</div>
           <div><strong>TOW:</strong> ${res.towMass.toFixed(1)} kg (${res.fmtArm(res.towArm)} ${res.spec.armUnit})</div>
           <div><strong>LW:</strong> ${res.lwMass.toFixed(1)} kg (${res.fmtArm(res.lwArm)} ${res.spec.armUnit})</div>
+        </div>
+
+        <div class="mt-2">
+          ${printSvg}
         </div>
       `;
 
@@ -1746,9 +2034,7 @@
             return;
           }
         }
-      } catch (e) {
-        // Val terug op standaardvluchten
-      }
+      } catch (e) {}
       flights = DEFAULT_FLIGHTS.map((f) => ({ ...f }));
       saveFlightsToStorage();
     }
@@ -1832,8 +2118,8 @@
       if (sortedFlights.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="10" class="py-8 px-4 text-center text-slate-500">
-              Nog geen vluchten in het vluchtregister. Ga naar <strong>2. Vlucht &amp; Hobbs</strong> om een vlucht op te slaan.
+            <td colspan="10" class="py-8 px-4 text-center text-[#94a3b8]">
+              Nog geen vluchten in het vluchtregister. Ga naar <strong class="text-[#f8fafc]">2. Vlucht &amp; Hobbs</strong> om een vlucht op te slaan.
             </td>
           </tr>
         `;
@@ -1844,26 +2130,26 @@
         const depLabel = `${f.depPlace ? f.depPlace + ' ' : ''}${f.depUTC || ''}`.trim() || '-';
         const arrLabel = `${f.arrPlace ? f.arrPlace + ' ' : ''}${f.arrUTC || ''}`.trim() || '-';
         const acLabel = `${f.acType || ''}${f.acType && f.acReg ? ' ' : ''}${f.acReg || ''}`.trim() || '-';
-        const rowClass = f.settled ? 'bg-emerald-50/70' : 'hover:bg-slate-50/80';
+        const rowClass = f.settled ? 'bg-emerald-500/10' : 'hover:bg-[#1e293b]/70';
 
         return `
           <tr onclick="selectFlightInDropdown(${f.id})" class="${rowClass} transition cursor-pointer">
-            <td class="py-2.5 px-3 font-medium text-slate-800">${escapeHtml(formatDisplayDate(f.date))}</td>
-            <td class="py-2.5 px-3 font-mono text-xs">${escapeHtml(depLabel)}</td>
-            <td class="py-2.5 px-3 font-mono text-xs">${escapeHtml(arrLabel)}</td>
-            <td class="py-2.5 px-3 font-mono text-xs font-semibold text-slate-900">${escapeHtml(acLabel)}</td>
-            <td class="py-2.5 px-3 font-mono font-bold text-slate-900">${escapeHtml(f.duration || '00:00')}</td>
-            <td class="py-2.5 px-3 text-slate-700">${escapeHtml(f.picName || '-')}</td>
-            <td class="py-2.5 px-3 text-center font-mono">${Number(f.landings) || 0}</td>
-            <td class="py-2.5 px-3 font-mono text-sky-800">${escapeHtml(f.picTime || '')}</td>
-            <td class="py-2.5 px-3 font-mono text-emerald-800">${escapeHtml(f.dualTime || '')}</td>
+            <td class="py-2.5 px-3 font-medium text-[#f8fafc]">${escapeHtml(formatDisplayDate(f.date))}</td>
+            <td class="py-2.5 px-3 font-mono text-xs text-slate-300">${escapeHtml(depLabel)}</td>
+            <td class="py-2.5 px-3 font-mono text-xs text-slate-300">${escapeHtml(arrLabel)}</td>
+            <td class="py-2.5 px-3 font-mono text-xs font-semibold text-[#f8fafc]">${escapeHtml(acLabel)}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-[#f8fafc]">${escapeHtml(f.duration || '00:00')}</td>
+            <td class="py-2.5 px-3 text-slate-300">${escapeHtml(f.picName || '-')}</td>
+            <td class="py-2.5 px-3 text-center font-mono text-slate-200">${Number(f.landings) || 0}</td>
+            <td class="py-2.5 px-3 font-mono text-[#38bdf8]">${escapeHtml(f.picTime || '')}</td>
+            <td class="py-2.5 px-3 font-mono text-emerald-400">${escapeHtml(f.dualTime || '')}</td>
             <td class="py-2.5 px-3 text-center" onclick="event.stopPropagation()">
               <input
                 type="checkbox"
                 aria-label="Markeer vlucht als afgerekend"
                 ${f.settled ? 'checked' : ''}
                 onchange="toggleFlightSettled(${f.id}, this.checked)"
-                class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                class="w-4 h-4 rounded border-[#334155] bg-[#0b1220] text-emerald-500 focus:ring-emerald-400 cursor-pointer"
               >
             </td>
           </tr>
@@ -1906,6 +2192,7 @@
       saveFlightsToStorage();
       renderLogbook();
       renderInvoiceTab();
+      renderEASATab();
       showToast('Vlucht verwijderd uit het vluchtregister.', 'info');
     }
 
@@ -1983,6 +2270,7 @@
       saveFlightsToStorage();
       renderLogbook();
       renderInvoiceTab();
+      renderEASATab();
       closeEditModal();
       showToast('Vlucht bijgewerkt in het Vluchtregister.', 'success');
     }
@@ -1991,7 +2279,8 @@
       const payload = {
         exportedAt: new Date().toISOString(),
         flights,
-        aircraftRates
+        aircraftRates,
+        easaSettings
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       triggerDownload(blob, `vluchtregister-ppl-${new Date().toISOString().split('T')[0]}.json`);
@@ -2053,12 +2342,18 @@
                 aircraftRates = { ...DEFAULT_AIRCRAFT_RATES, ...parsed.aircraftRates };
                 saveRatesToStorage();
               }
+              if (parsed.easaSettings && typeof parsed.easaSettings === 'object') {
+                easaSettings = { ...easaSettings, ...parsed.easaSettings };
+                saveEASASettingsToStorage();
+                syncEASAInputsFromState();
+              }
             } else {
               throw new Error('Ongeldig JSON-formaat.');
             }
             saveFlightsToStorage();
             renderLogbook();
             renderInvoiceTab();
+            renderEASATab();
             showToast(`${flights.length} vluchten hersteld vanuit JSON back-up.`, 'success');
           } else {
             const lines = content.split(/\r?\n/).filter((l) => l.trim().length > 0);
@@ -2088,6 +2383,7 @@
             saveFlightsToStorage();
             renderLogbook();
             renderInvoiceTab();
+            renderEASATab();
             showToast(`${flights.length} vluchten geïmporteerd vanuit CSV.`, 'success');
           }
         } catch (err) {
@@ -2112,9 +2408,7 @@
             return;
           }
         }
-      } catch (e) {
-        // Val terug op standaardtarieven
-      }
+      } catch (e) {}
       aircraftRates = { ...DEFAULT_AIRCRAFT_RATES };
       saveRatesToStorage();
     }
@@ -2122,9 +2416,7 @@
     function saveRatesToStorage() {
       try {
         localStorage.setItem(STORAGE_KEY_RATES, JSON.stringify(aircraftRates));
-      } catch (e) {
-        // Negeer opslagfout
-      }
+      } catch (e) {}
     }
 
     function formatEuro(amount) {
@@ -2197,24 +2489,24 @@
         ratesGrid.innerHTML = sortedTypes.map((t) => {
           const rate = Number(aircraftRates[t]) || 0;
           return `
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2 min-w-0">
+            <div class="p-3.5 rounded-xl border border-[#334155] bg-[#0b1220] flex flex-col justify-between gap-2 min-w-0">
               <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0 truncate">
-                  <span class="font-mono font-extrabold text-sm text-slate-900">${escapeHtml(t)}</span>
-                  <span class="text-[11px] text-slate-500 font-medium ml-1">per minuut</span>
+                  <span class="font-mono font-extrabold text-sm text-[#f8fafc]">${escapeHtml(t)}</span>
+                  <span class="text-[11px] text-[#94a3b8] font-medium ml-1">per minuut</span>
                 </div>
                 <button
                   type="button"
                   onclick="removeAircraftRate('${escapeHtml(t)}')"
                   aria-label="Verwijder toestel ${escapeHtml(t)}"
                   title="Verwijder toestel"
-                  class="text-xs font-semibold text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2 py-0.5 rounded-lg transition cursor-pointer shrink-0"
+                  class="text-xs font-semibold text-rose-400 hover:text-rose-200 hover:bg-rose-500/20 px-2 py-0.5 rounded-lg transition cursor-pointer shrink-0"
                 >
                   Verwijder
                 </button>
               </div>
               <div class="flex items-center gap-1.5">
-                <span class="text-xs font-bold text-slate-600 shrink-0">€</span>
+                <span class="text-xs font-bold text-[#94a3b8] shrink-0">€</span>
                 <input
                   type="number"
                   step="0.01"
@@ -2222,7 +2514,7 @@
                   value="${rate.toFixed(2)}"
                   onchange="updateAircraftRate('${escapeHtml(t)}', this.value)"
                   aria-label="Minutenprijs voor ${escapeHtml(t)}"
-                  class="w-full min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  class="w-full min-w-0 px-2.5 py-1.5 rounded-lg border border-[#334155] bg-[#1e293b] font-mono font-bold text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]"
                 >
               </div>
             </div>
@@ -2279,7 +2571,7 @@
       if (visibleRows.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="8" class="py-8 px-4 text-center text-emerald-700 font-semibold">
+            <td colspan="8" class="py-8 px-4 text-center text-emerald-400 font-semibold">
               Geen openstaande vluchten op de factuur. Alle vluchten zijn betaald!
             </td>
           </tr>
@@ -2290,29 +2582,452 @@
       tbody.innerHTML = visibleRows.map(({ flight: f, typeKey, mins, rate, amount }) => {
         const route = `${f.depPlace || '-'}→${f.arrPlace || '-'}`;
         const times = [f.depUTC, f.arrUTC].filter(Boolean).join('–');
-        const rowBg = f.settled ? 'bg-emerald-50/60 text-slate-500' : 'hover:bg-slate-50';
+        const rowBg = f.settled ? 'bg-emerald-500/10 text-[#94a3b8]' : 'hover:bg-[#1e293b]/70';
 
         return `
           <tr class="${rowBg}">
             <td class="py-2.5 px-3 font-medium">${escapeHtml(formatDisplayDate(f.date))}</td>
-            <td class="py-2.5 px-3 font-mono text-xs">${escapeHtml(route)}${times ? ` <span class="text-slate-400">(${escapeHtml(times)})</span>` : ''}</td>
-            <td class="py-2.5 px-3 font-mono text-xs font-bold">${escapeHtml(typeKey)} <span class="font-normal text-slate-500">${escapeHtml(f.acReg || '')}</span></td>
+            <td class="py-2.5 px-3 font-mono text-xs">${escapeHtml(route)}${times ? ` <span class="text-slate-500">(${escapeHtml(times)})</span>` : ''}</td>
+            <td class="py-2.5 px-3 font-mono text-xs font-bold">${escapeHtml(typeKey)} <span class="font-normal text-[#94a3b8]">${escapeHtml(f.acReg || '')}</span></td>
             <td class="py-2.5 px-3 text-right font-mono">${escapeHtml(f.duration || '00:00')}</td>
             <td class="py-2.5 px-3 text-right font-mono">${mins} min</td>
             <td class="py-2.5 px-3 text-right font-mono">${formatEuro(rate)}</td>
-            <td class="py-2.5 px-3 text-right font-mono font-bold ${f.settled ? 'text-emerald-700' : 'text-slate-900'}">${formatEuro(amount)}</td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold ${f.settled ? 'text-emerald-400' : 'text-[#f8fafc]'}">${formatEuro(amount)}</td>
             <td class="py-2.5 px-3 text-center">
               <input
                 type="checkbox"
                 aria-label="Markeer vlucht als betaald"
                 ${f.settled ? 'checked' : ''}
                 onchange="toggleFlightSettled(${f.id}, this.checked)"
-                class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                class="w-4 h-4 rounded border-[#334155] bg-[#0b1220] text-emerald-500 focus:ring-emerald-400 cursor-pointer"
               >
             </td>
           </tr>
         `;
       }).join('');
+    }
+
+    // =========================================================================
+    // TABBLAD 5: EASA PART-FCL GELDIGHEID (FCL.740.A) & RECENCY (FCL.060)
+    // =========================================================================
+    function computeEASAExpiryFromTestDate(testDateISO) {
+      if (!testDateISO || !/^\d{4}-\d{2}-\d{2}$/.test(testDateISO)) return '';
+      const [y, m] = testDateISO.split('-').map(Number);
+      // EASA Part-FCL: SEP/TMG class rating is geldig tot het einde van de maand 24 maanden na de maand van de test/renewal
+      const targetYear = y + 2;
+      const lastDay = new Date(Date.UTC(targetYear, m, 0)).getUTCDate();
+      return `${targetYear}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+    }
+
+    function shiftISODate(isoDate, { years = 0, months = 0, days = 0 }) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '';
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(Date.UTC(y + years, m - 1 + months, d + days));
+      return dt.toISOString().split('T')[0];
+    }
+
+    function daysBetweenISO(startISO, endISO) {
+      if (!startISO || !endISO) return 0;
+      const t1 = Date.parse(startISO + 'T00:00:00Z');
+      const t2 = Date.parse(endISO + 'T00:00:00Z');
+      return Math.round((t2 - t1) / 86400000);
+    }
+
+    function classifyAircraftEASA(acType) {
+      const t = String(acType || '').trim().toUpperCase();
+      if (['SF25C', 'SF25', 'TMG', 'G109', 'HK36', 'RF5', 'RF4'].includes(t)) {
+        return 'TMG';
+      }
+      return 'SEP';
+    }
+
+    function loadEASASettingsFromStorage(todayUTC) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_EASA);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            easaSettings = {
+              ratingScope: parsed.ratingScope || 'SEP_TMG',
+              testDate: parsed.testDate || '2026-10-27',
+              expiryDate: parsed.expiryDate || computeEASAExpiryFromTestDate(parsed.testDate || '2026-10-27'),
+              refDate: parsed.refDate || todayUTC,
+              manualRefresher: Boolean(parsed.manualRefresher),
+              recencyPicOnly: parsed.recencyPicOnly !== undefined ? Boolean(parsed.recencyPicOnly) : true
+            };
+            syncEASAInputsFromState();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      easaSettings.refDate = todayUTC;
+      if (!easaSettings.expiryDate && easaSettings.testDate) {
+        easaSettings.expiryDate = computeEASAExpiryFromTestDate(easaSettings.testDate);
+      }
+      syncEASAInputsFromState();
+      saveEASASettingsToStorage();
+    }
+
+    function saveEASASettingsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_EASA, JSON.stringify(easaSettings));
+      } catch (e) {}
+    }
+
+    function syncEASAInputsFromState() {
+      const scopeEl = document.getElementById('easa-rating-scope');
+      const testEl = document.getElementById('easa-test-date');
+      const expEl = document.getElementById('easa-expiry-date');
+      const refEl = document.getElementById('easa-ref-date');
+      const manRefEl = document.getElementById('easa-manual-refresher');
+      const picOnlyEl = document.getElementById('easa-recency-pic-only');
+
+      if (scopeEl) scopeEl.value = easaSettings.ratingScope;
+      if (testEl) testEl.value = easaSettings.testDate;
+      if (expEl) expEl.value = easaSettings.expiryDate;
+      if (refEl) refEl.value = easaSettings.refDate;
+      if (manRefEl) manRefEl.checked = Boolean(easaSettings.manualRefresher);
+      if (picOnlyEl) picOnlyEl.checked = Boolean(easaSettings.recencyPicOnly);
+    }
+
+    function handleEASATestDateChange() {
+      const testVal = document.getElementById('easa-test-date')?.value || '';
+      easaSettings.testDate = testVal;
+      if (testVal) {
+        const calcExp = computeEASAExpiryFromTestDate(testVal);
+        easaSettings.expiryDate = calcExp;
+        const expEl = document.getElementById('easa-expiry-date');
+        if (expEl) expEl.value = calcExp;
+      }
+      handleEASASettingChange();
+    }
+
+    function recalculateEASAExpiryFromTestDate() {
+      const testVal = document.getElementById('easa-test-date')?.value || easaSettings.testDate;
+      if (!testVal) {
+        showToast('Vul eerst de datum van uw Skill Test of laatste Renewal in.', 'info');
+        return;
+      }
+      const calcExp = computeEASAExpiryFromTestDate(testVal);
+      easaSettings.testDate = testVal;
+      easaSettings.expiryDate = calcExp;
+      const expEl = document.getElementById('easa-expiry-date');
+      if (expEl) expEl.value = calcExp;
+      saveEASASettingsToStorage();
+      renderEASATab();
+      showToast(`Vervaldatum berekend op ${formatDisplayDate(calcExp)} (+24 maanden einde maand conform EASA Part-FCL).`, 'success');
+    }
+
+    function handleEASASettingChange() {
+      easaSettings.ratingScope = document.getElementById('easa-rating-scope')?.value || 'SEP_TMG';
+      easaSettings.testDate = document.getElementById('easa-test-date')?.value || '';
+      easaSettings.expiryDate = document.getElementById('easa-expiry-date')?.value || '';
+      easaSettings.refDate = document.getElementById('easa-ref-date')?.value || new Date().toISOString().split('T')[0];
+      easaSettings.manualRefresher = Boolean(document.getElementById('easa-manual-refresher')?.checked);
+      easaSettings.recencyPicOnly = Boolean(document.getElementById('easa-recency-pic-only')?.checked);
+
+      saveEASASettingsToStorage();
+      renderEASATab();
+    }
+
+    function renderEASATab() {
+      const todayUTC = new Date().toISOString().split('T')[0];
+      const refDate = easaSettings.refDate || todayUTC;
+      const expiryDate = easaSettings.expiryDate || computeEASAExpiryFromTestDate(easaSettings.testDate || '2026-10-27');
+      const scope = easaSettings.ratingScope || 'SEP_TMG';
+
+      // 12-maanden revalidatievenster vóór vervaldatum: (vervaldatum - 1 jaar + 1 dag) t/m vervaldatum
+      const windowStart = shiftISODate(expiryDate, { years: -1, days: 1 });
+      const lpcWindowStart = shiftISODate(expiryDate, { months: -3, days: 1 });
+      const daysUntilExpiry = daysBetweenISO(refDate, expiryDate);
+      const isExpired = daysUntilExpiry < 0;
+
+      // Filter vluchten op ratingScope (SEP, TMG, of gecombineerd) en 12-maanden venster
+      const matchesScope = (acClass) => {
+        if (scope === 'SEP_TMG') return acClass === 'SEP' || acClass === 'TMG';
+        return acClass === scope;
+      };
+
+      const windowFlights = flights.filter((f) => {
+        if (!f.date) return false;
+        const acClass = classifyAircraftEASA(f.acType);
+        if (!matchesScope(acClass)) return false;
+        return f.date >= windowStart && f.date <= expiryDate;
+      }).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      let totalWindowMins = 0;
+      let picWindowMins = 0;
+      let windowLandings = 0;
+      let maxDualFlightMins = 0;
+      let totalDualWindowMins = 0;
+
+      windowFlights.forEach((f) => {
+        const durMins = hhmmToMinutes(f.duration);
+        const picMins = hhmmToMinutes(f.picTime);
+        const dualMins = hhmmToMinutes(f.dualTime);
+        totalWindowMins += durMins;
+        picWindowMins += picMins;
+        windowLandings += Number(f.landings) || 0;
+        totalDualWindowMins += dualMins;
+        if (dualMins > maxDualFlightMins) maxDualFlightMins = dualMins;
+      });
+
+      const reqTotalMins = 12 * 60; // 720 min
+      const reqPicMins = 6 * 60;    // 360 min
+      const reqLandings = 12;
+      const reqDualMins = 60;       // 1 uur opfrisvlucht met FI/CRI
+
+      const remTotalMins = Math.max(0, reqTotalMins - totalWindowMins);
+      const remPicMins = Math.max(0, reqPicMins - picWindowMins);
+      const remLandings = Math.max(0, reqLandings - windowLandings);
+      const hasRefresher = easaSettings.manualRefresher || maxDualFlightMins >= reqDualMins;
+
+      const revalExperienceReady = !isExpired && remTotalMins === 0 && remPicMins === 0 && remLandings === 0 && hasRefresher;
+
+      // 90-dagen recency berekening (FCL.060(b)(1))
+      const recencyStart = shiftISODate(refDate, { days: -90 });
+      const evaluate90DayClass = (targetClass) => {
+        const classFlights = flights.filter((f) => {
+          if (!f.date || f.date < recencyStart || f.date > refDate) return false;
+          if (classifyAircraftEASA(f.acType) !== targetClass) return false;
+          if (easaSettings.recencyPicOnly && hhmmToMinutes(f.picTime) <= 0) return false;
+          return (Number(f.landings) || 0) > 0;
+        }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        let landingsCount = 0;
+        let thirdMostRecentDate = null;
+        for (const f of classFlights) {
+          const lnd = Number(f.landings) || 0;
+          for (let i = 0; i < lnd; i++) {
+            landingsCount += 1;
+            if (landingsCount === 3) {
+              thirdMostRecentDate = f.date;
+            }
+          }
+        }
+
+        const validUntil = thirdMostRecentDate ? shiftISODate(thirdMostRecentDate, { days: 90 }) : null;
+        const daysLeft = validUntil ? daysBetweenISO(refDate, validUntil) : 0;
+
+        return {
+          targetClass,
+          landingsCount,
+          needed: Math.max(0, 3 - landingsCount),
+          isCurrent: landingsCount >= 3,
+          validUntil,
+          daysLeft
+        };
+      };
+
+      const sepRecency = evaluate90DayClass('SEP');
+      const tmgRecency = evaluate90DayClass('TMG');
+
+      // Update labels & badges
+      const windowLabelEl = document.getElementById('easa-window-label');
+      if (windowLabelEl) {
+        windowLabelEl.textContent = `Referentievenster (12 mnd vóór vervaldatum): ${formatDisplayDate(windowStart)} t/m ${formatDisplayDate(expiryDate)} (nog ${Math.max(0, daysUntilExpiry)} dagen)`;
+      }
+
+      const lpcTextEl = document.getElementById('easa-lpc-window-text');
+      if (lpcTextEl) {
+        lpcTextEl.innerHTML = `Indien u niet aan de 12 uren/landingen komt, kunt u tussen <strong>${escapeHtml(formatDisplayDate(lpcWindowStart))}</strong> en <strong>${escapeHtml(formatDisplayDate(expiryDate))}</strong> (laatste 3 maanden vóór vervaldatum) een Proficiency Check afleggen bij een examinator (FE/CRE) met behoud van de oorspronkelijke vervaldatum.`;
+      }
+
+      const alertBox = document.getElementById('easa-alert-box');
+      if (alertBox) {
+        if (isExpired) {
+          alertBox.className = 'rounded-2xl border-2 border-rose-500/60 bg-rose-500/15 p-4 text-xs sm:text-sm text-rose-200 space-y-1';
+          alertBox.innerHTML = `
+            <div class="font-extrabold text-rose-300 uppercase">⚠ Rating verlopen op ${escapeHtml(formatDisplayDate(expiryDate))} — Renewal vereist (FCL.740(b))</div>
+            <p>Omdat de vervaldatum is verstreken, volstaat verlenging op ervaring niet meer. Volgens EASA Part-FCL FCL.740(b) dient u een beoordeling (assessment) en eventuele opfristraining te volgen (bij ATO/DTO of instructeur indien &lt; 3 jaar verlopen), gevolgd door een <strong>Proficiency Check</strong> met een examinator.</p>
+          `;
+          alertBox.classList.remove('hidden');
+        } else if (daysUntilExpiry <= 90 && !revalExperienceReady) {
+          alertBox.className = 'rounded-2xl border-2 border-amber-400/60 bg-amber-500/15 p-4 text-xs sm:text-sm text-amber-200 space-y-1';
+          alertBox.innerHTML = `
+            <div class="font-extrabold text-amber-300 uppercase">⏳ Vervaldatum binnen ${daysUntilExpiry} dagen (${escapeHtml(formatDisplayDate(expiryDate))})</div>
+            <p>U bevindt zich in het laatste kwartaal vóór vervaldatum. Werk de resterende ervaringseisen af vóór ${escapeHtml(formatDisplayDate(expiryDate))} of plan een Proficiency Check (LPC) in.</p>
+          `;
+          alertBox.classList.remove('hidden');
+        } else {
+          alertBox.classList.add('hidden');
+        }
+      }
+
+      const revalBadge = document.getElementById('easa-reval-badge');
+      const overallBadge = document.getElementById('easa-overall-badge');
+      const navBadge = document.getElementById('easa-nav-badge');
+
+      if (isExpired) {
+        if (revalBadge) {
+          revalBadge.textContent = 'VERLOPEN (RENEWAL)';
+          revalBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        }
+        if (overallBadge) {
+          overallBadge.textContent = 'RENEWAL VEREIST';
+          overallBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        }
+        if (navBadge) {
+          navBadge.textContent = 'RENEWAL';
+          navBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/40 font-semibold';
+        }
+      } else if (revalExperienceReady) {
+        if (revalBadge) {
+          revalBadge.textContent = 'VOLDAAN OP ERVARING';
+          revalBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        }
+        if (overallBadge) {
+          overallBadge.textContent = `GELDIG T/M ${formatDisplayDate(expiryDate)} • REVALIDATIE VOLDAAN`;
+          overallBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        }
+        if (navBadge) {
+          navBadge.textContent = 'OK';
+          navBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-semibold';
+        }
+      } else {
+        if (revalBadge) {
+          revalBadge.textContent = 'NOG TE VOLDOEN';
+          revalBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+        }
+        if (overallBadge) {
+          overallBadge.textContent = `GELDIG T/M ${formatDisplayDate(expiryDate)} (${daysUntilExpiry} DGN)`;
+          overallBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-sky-500/20 text-[#38bdf8] border border-sky-400/40';
+        }
+        if (navBadge) {
+          navBadge.textContent = `${daysUntilExpiry}d`;
+          navBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40 font-semibold tabular-nums';
+        }
+      }
+
+      // Render progress bars voor de 4 eisen van FCL.740.A(b)(1)(ii)
+      const reqListEl = document.getElementById('easa-requirements-list');
+      if (reqListEl) {
+        const items = [
+          {
+            title: 'Totale vliegtijd in de klasse (min. 12:00 u)',
+            currentText: `${minutesToHHMM(totalWindowMins)} u`,
+            targetText: '12:00 u',
+            remainingText: remTotalMins === 0 ? 'Voldaan ✓' : `Nog ${minutesToHHMM(remTotalMins)} u nodig`,
+            pct: Math.min(100, Math.round((totalWindowMins / reqTotalMins) * 100)),
+            done: remTotalMins === 0
+          },
+          {
+            title: 'Vliegtijd als gezagvoerder / PIC (min. 06:00 u)',
+            currentText: `${minutesToHHMM(picWindowMins)} u`,
+            targetText: '06:00 u',
+            remainingText: remPicMins === 0 ? 'Voldaan ✓' : `Nog ${minutesToHHMM(remPicMins)} u PIC nodig`,
+            pct: Math.min(100, Math.round((picWindowMins / reqPicMins) * 100)),
+            done: remPicMins === 0
+          },
+          {
+            title: 'Starten en landingen (min. 12)',
+            currentText: `${windowLandings} landingen`,
+            targetText: '12 landingen',
+            remainingText: remLandings === 0 ? 'Voldaan ✓' : `Nog ${remLandings} landingen nodig`,
+            pct: Math.min(100, Math.round((windowLandings / reqLandings) * 100)),
+            done: remLandings === 0
+          },
+          {
+            title: 'Opfrisvlucht met FI of CRI (min. 01:00 u in 1 vlucht)',
+            currentText: easaSettings.manualRefresher
+              ? 'Handmatig bevestigd / vrijstelling'
+              : `Langste DUAL-vlucht in venster: ${minutesToHHMM(maxDualFlightMins)} u`,
+            targetText: '01:00 u DUAL',
+            remainingText: hasRefresher ? 'Voldaan ✓' : 'Nog 1 instructievlucht van min. 01:00 u nodig',
+            pct: hasRefresher ? 100 : Math.min(100, Math.round((maxDualFlightMins / reqDualMins) * 100)),
+            done: hasRefresher
+          }
+        ];
+
+        reqListEl.innerHTML = items.map((item) => `
+          <div class="p-3.5 rounded-xl border ${item.done ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-[#334155] bg-[#0b1220]'} space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+              <span class="font-bold text-[#f8fafc]">${escapeHtml(item.title)}</span>
+              <span class="font-mono font-bold ${item.done ? 'text-emerald-300' : 'text-amber-300'}">${escapeHtml(item.remainingText)}</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[#1e293b] overflow-hidden border border-[#334155]">
+              <div class="h-full transition-all duration-300 ${item.done ? 'bg-emerald-400' : 'bg-[#38bdf8]'}" style="width: ${item.pct}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] font-mono text-[#94a3b8]">
+              <span>Behaald in venster: <strong class="text-[#f8fafc]">${escapeHtml(item.currentText)}</strong></span>
+              <span>Eis: ${escapeHtml(item.targetText)} (${item.pct}%)</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render 90-dagen recency kaarten
+      const recencyBadge = document.getElementById('easa-90d-badge');
+      const recencyCards = document.getElementById('easa-90d-cards');
+      const primaryRecency = scope === 'TMG' ? tmgRecency : sepRecency;
+
+      if (recencyBadge) {
+        if (primaryRecency.isCurrent) {
+          recencyBadge.textContent = `${primaryRecency.targetClass} CURRENT`;
+          recencyBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        } else {
+          recencyBadge.textContent = `${primaryRecency.targetClass}: NOG ${primaryRecency.needed} LANDING(EN)`;
+          recencyBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+        }
+      }
+
+      if (recencyCards) {
+        const classesToRender = scope === 'SEP_TMG' ? [sepRecency, tmgRecency] : [primaryRecency];
+        recencyCards.innerHTML = classesToRender.map((rec) => {
+          const label = rec.targetClass === 'SEP' ? 'SEP (Land) — C152, DR400, PS28' : 'TMG — Falke SF25C';
+          return `
+            <div class="p-3.5 rounded-xl border ${rec.isCurrent ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-amber-400/40 bg-[#0b1220]'} space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-bold text-[#f8fafc]">${escapeHtml(label)}</span>
+                <span class="text-xs font-mono font-extrabold ${rec.isCurrent ? 'text-emerald-300' : 'text-amber-300'}">
+                  ${rec.landingsCount} / 3 landingen
+                </span>
+              </div>
+              <div class="text-xs text-slate-300">
+                ${rec.isCurrent
+                  ? `Passagiers meenemen toegestaan t/m <strong class="text-emerald-300 font-mono">${escapeHtml(formatDisplayDate(rec.validUntil))}</strong> (nog ${rec.daysLeft} dagen).`
+                  : `U heeft nog <strong class="text-amber-300">${rec.needed} solo/PIC landing(en)</strong> nodig zonder passagiers voordat u passagiers mag vervoeren.`}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render tabel met meegetelde vluchten in het 12-maanden revalidatievenster
+      const countEl = document.getElementById('easa-window-flights-count');
+      if (countEl) countEl.textContent = `${windowFlights.length} vluchten`;
+
+      const tbody = document.getElementById('easa-flights-tbody');
+      if (tbody) {
+        if (windowFlights.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="8" class="py-6 px-4 text-center text-[#94a3b8]">
+                Geen vluchten gevonden in het 12-maanden revalidatievenster (${escapeHtml(formatDisplayDate(windowStart))} t/m ${escapeHtml(formatDisplayDate(expiryDate))}).
+              </td>
+            </tr>
+          `;
+        } else {
+          tbody.innerHTML = [...windowFlights].reverse().map((f) => {
+            const acClass = classifyAircraftEASA(f.acType);
+            const dualMins = hhmmToMinutes(f.dualTime);
+            const isQualifyingDual = dualMins >= 60;
+            return `
+              <tr class="hover:bg-[#1e293b]/70">
+                <td class="py-2 px-3 font-medium">${escapeHtml(formatDisplayDate(f.date))}</td>
+                <td class="py-2 px-3 font-mono text-xs text-slate-300">${escapeHtml(f.depPlace || '-')}→${escapeHtml(f.arrPlace || '-')}</td>
+                <td class="py-2 px-3 font-mono text-xs font-bold">${escapeHtml(f.acType || '')} <span class="font-normal text-[#94a3b8]">${escapeHtml(f.acReg || '')}</span></td>
+                <td class="py-2 px-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-[#38bdf8] border border-sky-400/30">${acClass}</span></td>
+                <td class="py-2 px-3 text-right font-mono font-bold">${escapeHtml(f.duration || '00:00')}</td>
+                <td class="py-2 px-3 text-right font-mono text-[#38bdf8]">${escapeHtml(f.picTime || '—')}</td>
+                <td class="py-2 px-3 text-right font-mono ${isQualifyingDual ? 'text-emerald-400 font-bold' : 'text-slate-300'}">${escapeHtml(f.dualTime || '—')}${isQualifyingDual ? ' ✓' : ''}</td>
+                <td class="py-2 px-3 text-center font-mono">${Number(f.landings) || 0}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
     }
   </script>
 </body>
