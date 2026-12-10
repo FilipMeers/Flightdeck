@@ -1,0 +1,3165 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Flight Deck — Weight &amp; Balance, Vlucht &amp; Hobbs, Vluchtregister &amp; EASA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html {
+      -webkit-text-size-adjust: 100%;
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    input, select, textarea {
+      min-width: 0 !important;
+      max-width: 100% !important;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    input[type="date"],
+    input[type="time"],
+    input[type="number"],
+    input[type="text"],
+    select {
+      -webkit-appearance: none;
+      appearance: none;
+      min-height: 2.65rem;
+      line-height: 1.35rem;
+      font-size: 16px;
+      background-color: var(--card-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    @media (min-width: 640px) {
+      input[type="date"],
+      input[type="time"],
+      input[type="number"],
+      input[type="text"],
+      select {
+        min-height: 2.5rem;
+        line-height: 1.25rem;
+        font-size: 0.875rem;
+      }
+    }
+
+    .grid > div,
+    .flex > div {
+      min-width: 0;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      html {
+        color-scheme: light;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      #print-loadsheet-area {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#0f172a] text-[#f8fafc] min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Bovenste balk met titel, cloud-status, live UTC-klok en hoofdtabbladen -->
+  <header class="bg-[#0b1220] text-[#f8fafc] sticky top-0 z-30 shadow-lg border-b border-[#334155] no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 shrink-0 rounded-xl bg-sky-400/15 border border-sky-400/40 flex items-center justify-center text-[#38bdf8] font-bold text-lg">
+          ✈
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate text-[#f8fafc]">Flight Deck</h1>
+          <p class="text-xs text-[#94a3b8] truncate">Weight &amp; Balance &bull; Vlucht &amp; Hobbs (UTC) &bull; Vluchtregister &bull; EASA</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Cloud-sync statusknop -->
+        <button
+          type="button"
+          id="cloud-sync-badge"
+          onclick="syncFromCloud(true)"
+          title="Tik om handmatig met de cloud te synchroniseren"
+          class="flex items-center gap-1.5 bg-[#1e293b] hover:bg-slate-700 border border-[#334155] px-2.5 py-1.5 rounded-xl text-xs font-semibold text-[#94a3b8] transition cursor-pointer"
+        >
+          <span id="cloud-sync-dot" class="inline-block w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="cloud-sync-text">Cloud: lokaal</span>
+        </button>
+
+        <!-- Live UTC-klok in de header -->
+        <div class="flex items-center gap-2 bg-[#1e293b] border border-[#334155] px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-[#94a3b8] font-medium">Actuele UTC:</span>
+          <span id="header-utc-clock" class="font-mono font-bold text-[#38bdf8] tabular-nums">--:--:-- UTC</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hoofdtabbladen -->
+    <nav class="max-w-6xl mx-auto px-4 flex gap-2 overflow-x-auto" aria-label="Hoofdnavigatie">
+      <button
+        type="button"
+        id="tab-btn-wb"
+        onclick="switchMainTab('wb')"
+        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 bg-[#1e293b] text-[#f8fafc] border-[#38bdf8] whitespace-nowrap shrink-0"
+      >
+        <span>1. Weight &amp; Balance</span>
+      </button>
+      <button
+        type="button"
+        id="tab-btn-flight"
+        onclick="switchMainTab('flight')"
+        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 text-[#94a3b8] hover:text-[#f8fafc] border-transparent whitespace-nowrap shrink-0"
+      >
+        <span>2. Vlucht &amp; Hobbs</span>
+        <span id="active-tab-dot" class="hidden w-2 h-2 rounded-full bg-amber-400"></span>
+      </button>
+      <button
+        type="button"
+        id="tab-btn-logbook"
+        onclick="switchMainTab('logbook')"
+        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 text-[#94a3b8] hover:text-[#f8fafc] border-transparent whitespace-nowrap shrink-0"
+      >
+        <span>3. Vluchtregister</span>
+        <span id="logbook-count-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-[#1e293b] border border-[#334155] text-slate-200 font-semibold tabular-nums">0</span>
+      </button>
+      <button
+        type="button"
+        id="tab-btn-invoice"
+        onclick="switchMainTab('invoice')"
+        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 text-[#94a3b8] hover:text-[#f8fafc] border-transparent whitespace-nowrap shrink-0"
+      >
+        <span>4. Openstaande Factuur</span>
+        <span id="invoice-open-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40 font-semibold tabular-nums">€ 0,00</span>
+      </button>
+      <button
+        type="button"
+        id="tab-btn-easa"
+        onclick="switchMainTab('easa')"
+        class="px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 transition cursor-pointer flex items-center gap-2 text-[#94a3b8] hover:text-[#f8fafc] border-transparent whitespace-nowrap shrink-0"
+      >
+        <span>5. EASA Geldigheid</span>
+        <span id="easa-nav-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40 font-semibold">Part-FCL</span>
+      </button>
+    </nav>
+  </header>
+
+  <div id="toast-banner" class="max-w-6xl mx-auto px-4 mt-3 hidden no-print"></div>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6 no-print">
+
+    <!-- ==================== TABBLAD 1: WEIGHT & BALANCE ==================== -->
+    <section id="view-wb" class="space-y-6">
+      <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[#334155]">
+          <div class="min-w-0">
+            <h2 class="text-lg font-bold text-[#f8fafc]">Weight &amp; Balance / Loadsheet</h2>
+            <p class="text-xs sm:text-sm text-[#94a3b8]">Berekening van verkeerslast, ZFW, TOW en landingsgewicht (LW) met zwaartepuntcontrole.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="wb-status-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+              BINNEN LIMIETEN
+            </span>
+            <button
+              type="button"
+              onclick="transferWBToFlightTab()"
+              class="px-3.5 py-2 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#061322] text-xs font-bold shadow-sm transition cursor-pointer"
+            >
+              Zet over naar Vlucht &amp; Hobbs →
+            </button>
+            <button
+              type="button"
+              onclick="printA4Loadsheet()"
+              class="px-3.5 py-2 rounded-xl border border-emerald-500/40 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 text-xs font-bold transition cursor-pointer"
+            >
+              A4 Loadsheet / Print
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+          <button
+            type="button"
+            id="wb-ac-DR400"
+            onclick="selectWBAircraft('DR400')"
+            class="p-3.5 rounded-xl border-2 border-[#38bdf8] bg-sky-500/10 text-left transition cursor-pointer"
+          >
+            <div class="font-bold text-sm text-[#f8fafc]">Robin DR400/180</div>
+            <div class="text-xs text-[#94a3b8] mt-0.5">Standaard OO-NTB &bull; DOW 608,3 kg &bull; MTOW 1000 kg</div>
+          </button>
+          <button
+            type="button"
+            id="wb-ac-SF25C"
+            onclick="selectWBAircraft('SF25C')"
+            class="p-3.5 rounded-xl border-2 border-[#334155] bg-[#0b1220] hover:border-slate-500 text-left transition cursor-pointer"
+          >
+            <div class="font-bold text-sm text-[#f8fafc]">Falke SF25C (TMG)</div>
+            <div class="text-xs text-[#94a3b8] mt-0.5">Standaard PH-1271 &bull; DOW 467,3 kg &bull; MTOW 650 kg</div>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 mb-4">
+          <div class="min-w-0">
+            <label for="wb-reg" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Registratie</label>
+            <input type="text" id="wb-reg" value="OO-NTB" oninput="this.value=this.value.toUpperCase(); calculateWB();" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+          <div class="min-w-0">
+            <label for="wb-date" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Datum</label>
+            <input type="date" id="wb-date" onchange="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+          <div class="min-w-0">
+            <label for="wb-checked-by" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Gecontroleerd door</label>
+            <input type="text" id="wb-checked-by" value="Filip Meers" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+          <div class="min-w-0">
+            <label for="wb-from" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Vertrek (From)</label>
+            <input type="text" id="wb-from" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase(); calculateWB();" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+          <div class="min-w-0">
+            <label for="wb-to" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Aankomst (To)</label>
+            <input type="text" id="wb-to" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase(); calculateWB();" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4 mb-4">
+          <div class="min-w-0">
+            <label for="wb-w-pilot" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Piloot (kg)</label>
+            <input type="number" step="0.5" min="0" id="wb-w-pilot" value="80" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+          <div class="min-w-0">
+            <label id="wb-lbl-front" for="wb-w-front" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Voorpassagier (kg)</label>
+            <input type="number" step="0.5" min="0" id="wb-w-front" value="75" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+          <div id="wb-rear-wrap" class="min-w-0">
+            <label for="wb-w-rear" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Achterbank (kg)</label>
+            <input type="number" step="0.5" min="0" id="wb-w-rear" value="0" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+          <div class="min-w-0">
+            <label for="wb-w-bag" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Bagage (kg)</label>
+            <input type="number" step="0.5" min="0" id="wb-w-bag" value="10" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+          <div class="min-w-0">
+            <label id="wb-lbl-fuel" for="wb-fuel-l" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Brandstof (L — max 110)</label>
+            <input type="number" step="1" min="0" id="wb-fuel-l" value="110" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+          <div class="min-w-0">
+            <label for="wb-trip-hours" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Geplande duur (u)</label>
+            <input type="number" step="0.1" min="0" id="wb-trip-hours" value="1.1" oninput="calculateWB()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4">
+          <div class="px-3.5 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-[#94a3b8] uppercase">Verbruiksnorm:</span>
+            <span id="wb-burn-norm" class="font-mono font-bold text-[#f8fafc]">25 kg/u (0.72 kg/L)</span>
+          </div>
+          <div class="px-3.5 py-2.5 rounded-xl border border-sky-400/30 bg-sky-500/10 flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-sky-300 uppercase">Geplande duur (HH:MM / u):</span>
+            <span id="wb-duration-display" class="font-mono font-bold text-[#38bdf8] tabular-nums">01:06 (1.10 u)</span>
+          </div>
+        </div>
+
+        <div id="wb-warnings" class="space-y-2 mb-4"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-6 overflow-x-auto border border-[#334155] rounded-xl bg-[#0b1220]">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse tabular-nums">
+              <thead class="bg-[#0b1220] text-[#94a3b8] border-b border-[#334155]">
+                <tr>
+                  <th class="py-2.5 px-3">Beladingspost</th>
+                  <th class="py-2.5 px-3 text-right">Massa (kg)</th>
+                  <th id="wb-th-arm" class="py-2.5 px-3 text-right">Arm (mm)</th>
+                  <th id="wb-th-mom" class="py-2.5 px-3 text-right">Moment (mmkg)</th>
+                </tr>
+              </thead>
+              <tbody id="wb-table-body" class="divide-y divide-[#334155]/70 text-[#f8fafc]"></tbody>
+            </table>
+          </div>
+
+          <div class="lg:col-span-6 bg-[#0b1220] border border-[#334155] rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#38bdf8]">Zwaartepunt Enveloppe (CG)</span>
+              <span id="wb-category-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/15 text-[#38bdf8] border border-sky-400/30">NORMAL</span>
+            </div>
+            <div id="wb-cg-chart"></div>
+            <div id="wb-cg-summary" class="grid grid-cols-1 gap-1.5 text-xs text-slate-300 pt-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TABBLAD 2: VLUCHT & HOBBS ==================== -->
+    <section id="view-flight" class="hidden space-y-6">
+      <div id="active-flight-card" class="hidden bg-amber-500/15 border-2 border-amber-400/70 rounded-2xl p-4 sm:p-5 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-3 h-3 shrink-0 rounded-full bg-amber-400 animate-ping"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Vlucht actief — starttijd vergrendeld</div>
+              <div id="active-flight-reg" class="text-base font-extrabold text-[#f8fafc]">OO-NTB (DR400)</div>
+              <div id="active-flight-info" class="text-xs text-slate-300 mt-0.5">Gestart om --:-- UTC</div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="cancelActiveFlight()"
+            class="px-3.5 py-2 rounded-xl border border-amber-400/60 bg-[#0b1220] hover:bg-amber-500/20 text-xs font-bold text-amber-200 transition cursor-pointer shrink-0"
+          >
+            Annuleer actieve vlucht
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[#334155]">
+          <div class="min-w-0">
+            <h2 class="text-lg font-bold text-[#f8fafc]">Vlucht &amp; Hobbs (UTC)</h2>
+            <p class="text-xs sm:text-sm text-[#94a3b8]">De starttijd volgt de actuele UTC-tijd tot u op <strong class="text-[#f8fafc]">Start vlucht</strong> drukt. De Hobbs-stand berekent de vluchtduur en wordt niet opgeslagen in het vluchtregister.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="start-time-status-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+              Volgt actuele UTC
+            </span>
+            <button
+              type="button"
+              onclick="startFlightNow()"
+              class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#052010] text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer"
+            >
+              ▶ Start vlucht (zet UTC vast)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 mb-5">
+          <div class="min-w-0">
+            <label for="flight-date" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Datum (UTC)</label>
+            <input type="date" id="flight-date" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+          <div class="min-w-0">
+            <label for="flight-ac-type" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Vliegtuigtype</label>
+            <input type="text" id="flight-ac-type" value="DR400" list="aircraft-type-list" oninput="this.value=this.value.toUpperCase(); handleFlightAircraftChange();" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+          <div class="min-w-0">
+            <label for="flight-reg" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Registratie</label>
+            <input type="text" id="flight-reg" value="OO-NTB" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono font-semibold uppercase focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+          <div class="min-w-0">
+            <label for="flight-dep-place" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Vertrek (ICAO)</label>
+            <input type="text" id="flight-dep-place" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+          <div class="min-w-0">
+            <label for="flight-arr-place" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Aankomst (ICAO)</label>
+            <input type="text" id="flight-arr-place" value="EBWE" list="icao-list" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono uppercase focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+        </div>
+
+        <div class="bg-[#0b1220] border border-[#334155] rounded-2xl p-4 sm:p-5 mb-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 items-end">
+            <div class="min-w-0">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="flight-dep-utc" class="block text-xs font-semibold uppercase text-slate-300 truncate">Starttijd (UTC)</label>
+                <button type="button" onclick="resetStartTimeToLiveUTC()" class="text-[11px] text-[#38bdf8] hover:underline font-semibold cursor-pointer shrink-0">Live UTC</button>
+              </div>
+              <input type="time" id="flight-dep-utc" oninput="handleManualStartTimeEdit()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#1e293b] text-[#f8fafc] font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#38bdf8] tabular-nums">
+            </div>
+
+            <div class="min-w-0">
+              <label for="hobbs-start" class="block text-xs font-semibold uppercase text-slate-300 mb-1 truncate">Hobbs beginstand</label>
+              <input type="number" step="0.1" min="0" id="hobbs-start" placeholder="bv. 1245.2" oninput="recalculateFlightDurationPreview()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#1e293b] text-[#f8fafc] font-mono focus:outline-none focus:ring-2 focus:ring-[#38bdf8] tabular-nums">
+            </div>
+
+            <div class="min-w-0">
+              <label for="hobbs-end" class="block text-xs font-semibold uppercase text-slate-300 mb-1 truncate">Hobbs eindstand</label>
+              <input type="number" step="0.1" min="0" id="hobbs-end" placeholder="bv. 1246.1" oninput="recalculateFlightDurationPreview()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#1e293b] text-[#f8fafc] font-mono focus:outline-none focus:ring-2 focus:ring-[#38bdf8] tabular-nums">
+            </div>
+
+            <div class="min-w-0">
+              <label for="flight-arr-utc" class="block text-xs font-semibold uppercase text-slate-300 mb-1 truncate">Aankomsttijd (UTC)</label>
+              <input type="time" id="flight-arr-utc" oninput="recalculateFlightDurationPreview()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#1e293b] text-[#f8fafc] font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#38bdf8] tabular-nums">
+            </div>
+
+            <div class="min-w-0 sm:col-span-2 lg:col-span-2 xl:col-span-1 bg-sky-500/15 border border-[#38bdf8]/50 text-[#f8fafc] rounded-xl px-4 py-2.5 flex flex-col justify-center">
+              <span class="text-[11px] uppercase tracking-wider text-sky-300 font-semibold truncate">Vluchtduur (Hobbs / UTC)</span>
+              <div class="flex items-baseline justify-between gap-2 mt-0.5">
+                <span id="calculated-duration-preview" class="text-lg font-mono font-extrabold text-[#38bdf8] tabular-nums">00:00</span>
+                <span id="hobbs-delta-preview" class="text-xs font-mono text-sky-300 tabular-nums">— u</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
+          <div class="min-w-0">
+            <label for="flight-pic-name" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Naam(en) PIC / Instructeur</label>
+            <input type="text" id="flight-pic-name" value="Filip Meers" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+          <div class="min-w-0">
+            <label for="flight-role" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Functie (PIC / DUAL)</label>
+            <select id="flight-role" onchange="recalculateFlightDurationPreview()" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+              <option value="PIC">PIC (Pilot in Command)</option>
+              <option value="DUAL">DUAL (Instructie)</option>
+            </select>
+          </div>
+          <div class="min-w-0">
+            <label for="flight-landings" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Aantal landingen</label>
+            <input type="number" min="1" step="1" id="flight-landings" value="1" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+          <div class="min-w-0">
+            <label for="flight-remarks" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Opmerkingen</label>
+            <input type="text" id="flight-remarks" placeholder="bv. Circuits / Navigatie" class="w-full min-w-0 px-3 py-2.5 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#334155]">
+          <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-[#94a3b8] tabular-nums">
+            <span>PIC tijd: <strong id="preview-pic-time" class="font-mono text-[#38bdf8]">00:00</strong></span>
+            <span>&bull;</span>
+            <span>DUAL tijd: <strong id="preview-dual-time" class="font-mono text-emerald-400">00:00</strong></span>
+            <span class="hidden sm:inline text-slate-500">(Hobbs-stand wordt niet mee opgeslagen in het vluchtregister)</span>
+          </div>
+
+          <button
+            type="button"
+            onclick="saveFlightToLogbook()"
+            class="px-5 py-3 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#061322] text-sm font-bold shadow-sm transition cursor-pointer"
+          >
+            Opslaan in Vluchtregister (UTC)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TABBLAD 3: VLUCHTREGISTER ==================== -->
+    <section id="view-logbook" class="hidden space-y-6">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div class="bg-[#1e293b] rounded-2xl border border-[#334155] p-4 shadow-md">
+          <div class="text-xs font-semibold uppercase text-[#94a3b8]">Totale vliegtijd</div>
+          <div id="stat-total-time" class="text-xl sm:text-2xl font-extrabold text-[#f8fafc] font-mono mt-1 tabular-nums">00:00</div>
+        </div>
+        <div class="bg-[#1e293b] rounded-2xl border border-[#334155] p-4 shadow-md">
+          <div class="text-xs font-semibold uppercase text-[#94a3b8]">PIC uren</div>
+          <div id="stat-pic-time" class="text-xl sm:text-2xl font-extrabold text-[#38bdf8] font-mono mt-1 tabular-nums">00:00</div>
+        </div>
+        <div class="bg-[#1e293b] rounded-2xl border border-[#334155] p-4 shadow-md">
+          <div class="text-xs font-semibold uppercase text-[#94a3b8]">DUAL uren</div>
+          <div id="stat-dual-time" class="text-xl sm:text-2xl font-extrabold text-emerald-400 font-mono mt-1 tabular-nums">00:00</div>
+        </div>
+        <div class="bg-[#1e293b] rounded-2xl border border-[#334155] p-4 shadow-md">
+          <div class="text-xs font-semibold uppercase text-[#94a3b8]">Totaal landingen</div>
+          <div id="stat-total-landings" class="text-xl sm:text-2xl font-extrabold text-[#f8fafc] font-mono mt-1 tabular-nums">0</div>
+        </div>
+        <div class="bg-[#1e293b] rounded-2xl border border-[#334155] p-4 shadow-md col-span-2 sm:col-span-1">
+          <div class="text-xs font-semibold uppercase text-[#94a3b8]">Afgerekend</div>
+          <div id="stat-settled-count" class="text-xl sm:text-2xl font-extrabold text-amber-400 font-mono mt-1 tabular-nums">0 / 0</div>
+        </div>
+      </div>
+
+      <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-[#334155]">
+          <div>
+            <h2 class="text-lg font-bold text-[#f8fafc]">Vluchtregister (UTC)</h2>
+            <p class="text-xs sm:text-sm text-[#94a3b8]">Vink rechts aan welke vluchten reeds afgerekend zijn. Kies een vlucht in de selector om te bewerken of verwijderen.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select
+              id="logbook-action-select"
+              aria-label="Kies vlucht om te bewerken"
+              class="px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] font-semibold text-[#f8fafc] w-auto max-w-[230px] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]"
+            >
+              <option value="">Kies vlucht...</option>
+            </select>
+            <button
+              type="button"
+              onclick="editSelectedLogbookFlight()"
+              class="px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] hover:bg-slate-800 text-xs font-semibold text-[#f8fafc] cursor-pointer"
+            >
+              Bewerken
+            </button>
+            <button
+              type="button"
+              onclick="deleteSelectedLogbookFlight()"
+              class="px-3 py-2 rounded-xl border border-rose-500/40 bg-rose-500/15 hover:bg-rose-500/25 text-xs font-semibold text-rose-300 cursor-pointer"
+            >
+              Verwijderen
+            </button>
+            <span class="hidden sm:inline-block h-5 w-px bg-[#334155] mx-0.5"></span>
+            <button type="button" onclick="exportFlightsJSON()" class="px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] hover:bg-slate-800 text-xs font-semibold text-[#f8fafc] cursor-pointer">
+              JSON Back-up
+            </button>
+            <button type="button" onclick="exportFlightsCSV()" class="px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] hover:bg-slate-800 text-xs font-semibold text-[#f8fafc] cursor-pointer">
+              Export CSV
+            </button>
+            <label class="px-3 py-2 rounded-xl border border-sky-400/40 bg-sky-500/15 hover:bg-sky-500/25 text-xs font-semibold text-[#38bdf8] cursor-pointer">
+              Herstel JSON / Import CSV
+              <input type="file" id="import-file-input" accept=".json,.csv" onchange="handleImportFile(event)" class="hidden">
+            </label>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-[#334155] rounded-xl bg-[#0b1220]">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse whitespace-nowrap">
+            <thead class="bg-[#0b1220] text-[#94a3b8] border-b border-[#334155]">
+              <tr>
+                <th class="py-3 px-3">Datum</th>
+                <th class="py-3 px-3">Vertrek (UTC)</th>
+                <th class="py-3 px-3">Aankomst (UTC)</th>
+                <th class="py-3 px-3">Vliegtuig</th>
+                <th class="py-3 px-3">Totale tijd</th>
+                <th class="py-3 px-3">NAAM(EN) PIC</th>
+                <th class="py-3 px-3 text-center">Landingen</th>
+                <th class="py-3 px-3">PIC</th>
+                <th class="py-3 px-3">DUAL</th>
+                <th class="py-3 px-3 text-center">Afgerekend</th>
+              </tr>
+            </thead>
+            <tbody id="logbook-tbody" class="divide-y divide-[#334155]/70 tabular-nums text-[#f8fafc]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TABBLAD 4: OPENSTAANDE FACTUUR ==================== -->
+    <section id="view-invoice" class="hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-[#1e293b] rounded-2xl border-2 border-amber-400/60 p-4 shadow-md">
+          <div class="text-xs font-semibold uppercase text-amber-300">Openstaand factuurbedrag</div>
+          <div id="inv-stat-open-amount" class="text-2xl font-extrabold text-amber-400 font-mono mt-1 tabular-nums">€ 0,00</div>
+          <div id="inv-stat-open-count" class="text-xs text-[#94a3b8] mt-0.5">0 onbetaalde vluchten</div>
+        </div>
+        <div class="bg-[#1e293b] rounded-2xl border border-[#334155] p-4 shadow-md">
+          <div class="text-xs font-semibold uppercase text-[#94a3b8]">Openstaande vliegtijd</div>
+          <div id="inv-stat-open-time" class="text-2xl font-extrabold text-[#f8fafc] font-mono mt-1 tabular-nums">00:00</div>
+          <div id="inv-stat-open-mins" class="text-xs text-[#94a3b8] mt-0.5">0 minuten te betalen</div>
+        </div>
+        <div class="bg-[#1e293b] rounded-2xl border border-[#334155] p-4 shadow-md">
+          <div class="text-xs font-semibold uppercase text-[#94a3b8]">Reeds betaald</div>
+          <div id="inv-stat-paid-amount" class="text-2xl font-extrabold text-emerald-400 font-mono mt-1 tabular-nums">€ 0,00</div>
+          <div id="inv-stat-paid-count" class="text-xs text-[#94a3b8] mt-0.5">0 afgerekende vluchten</div>
+        </div>
+        <div class="bg-[#1e293b] rounded-2xl border border-[#334155] p-4 shadow-md">
+          <div class="text-xs font-semibold uppercase text-[#94a3b8]">Totaal alle vluchten</div>
+          <div id="inv-stat-total-amount" class="text-2xl font-extrabold text-[#38bdf8] font-mono mt-1 tabular-nums">€ 0,00</div>
+          <div class="text-xs text-[#94a3b8] mt-0.5">Op basis van minutenprijzen</div>
+        </div>
+      </div>
+
+      <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#334155]">
+          <div>
+            <h2 class="text-lg font-bold text-[#f8fafc]">Minutenprijs per vliegtuigtype</h2>
+            <p class="text-xs sm:text-sm text-[#94a3b8]">Stel de prijs per minuut (€/min) in per toesteltype. Voeg hier ook eenvoudig toekomstige toestellen toe.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              id="new-rate-type"
+              placeholder="Nieuw type (bv. PA28)"
+              oninput="this.value=this.value.toUpperCase()"
+              class="px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono uppercase w-40 focus:outline-none focus:ring-2 focus:ring-[#38bdf8]"
+            >
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              id="new-rate-price"
+              placeholder="€/min (bv. 3.50)"
+              class="px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono w-36 focus:outline-none focus:ring-2 focus:ring-[#38bdf8]"
+            >
+            <button
+              type="button"
+              onclick="addAircraftRate()"
+              class="px-3.5 py-2 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#061322] text-xs font-bold shadow-sm transition cursor-pointer shrink-0"
+            >
+              + Toestel toevoegen
+            </button>
+          </div>
+        </div>
+
+        <div id="aircraft-rates-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#334155]">
+          <div>
+            <h2 class="text-lg font-bold text-[#f8fafc]">Factuuroverzicht vluchten</h2>
+            <p class="text-xs sm:text-sm text-[#94a3b8]">Vink een vlucht aan als <strong class="text-[#f8fafc]">Betaald</strong> om deze direct uit het openstaande factuursaldo te verrekenen.</p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-200 cursor-pointer bg-[#0b1220] border border-[#334155] px-3 py-2 rounded-xl">
+            <input type="checkbox" id="invoice-show-paid" onchange="renderInvoiceTab()" class="w-4 h-4 rounded border-[#334155] bg-[#0b1220] text-emerald-500 focus:ring-emerald-400">
+            <span>Toon ook reeds betaalde vluchten</span>
+          </label>
+        </div>
+
+        <div class="overflow-x-auto border border-[#334155] rounded-xl bg-[#0b1220]">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse whitespace-nowrap">
+            <thead class="bg-[#0b1220] text-[#94a3b8] border-b border-[#334155]">
+              <tr>
+                <th class="py-3 px-3">Datum</th>
+                <th class="py-3 px-3">Route (UTC)</th>
+                <th class="py-3 px-3">Toestel</th>
+                <th class="py-3 px-3 text-right">Duur</th>
+                <th class="py-3 px-3 text-right">Minuten</th>
+                <th class="py-3 px-3 text-right">Tarief (€/min)</th>
+                <th class="py-3 px-3 text-right">Bedrag</th>
+                <th class="py-3 px-3 text-center">Betaald</th>
+              </tr>
+            </thead>
+            <tbody id="invoice-tbody" class="divide-y divide-[#334155]/70 tabular-nums text-[#f8fafc]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TABBLAD 5: EASA GELDIGHEID & RECENCY ==================== -->
+    <section id="view-easa" class="hidden space-y-6">
+      <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#334155]">
+          <div class="min-w-0">
+            <h2 class="text-lg font-bold text-[#f8fafc]">EASA Part-FCL Geldigheid &amp; Passagiers-recency</h2>
+            <p class="text-xs sm:text-sm text-[#94a3b8]">Automatische controle van uw vlieguren, PIC-uren, landingen en instructievlucht op basis van uw Skill Test of laatste Revalidation/Renewal (FCL.740.A &amp; FCL.060).</p>
+          </div>
+          <span id="easa-overall-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-sky-500/20 text-[#38bdf8] border border-sky-400/40">
+            STATUS BEREKENEN
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="min-w-0">
+            <label for="easa-rating-scope" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Class Rating (EASA Part-FCL)</label>
+            <select id="easa-rating-scope" onchange="handleEASASettingChange()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+              <option value="SEP_TMG">SEP (Land) + TMG gecombineerd (FCL.740.A)</option>
+              <option value="SEP">Alleen SEP (Land) (PS28, C152, DR400, ...)</option>
+              <option value="TMG">Alleen TMG (SF25C Falke)</option>
+            </select>
+          </div>
+
+          <div class="min-w-0">
+            <label for="easa-test-date" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Datum Skill Test / Laatste Renewal</label>
+            <input type="date" id="easa-test-date" onchange="handleEASATestDateChange()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label for="easa-expiry-date" class="block text-xs font-semibold uppercase text-[#94a3b8] truncate">Vervaldatum Rating (Valid Until)</label>
+              <button type="button" onclick="recalculateEASAExpiryFromTestDate()" class="text-[11px] text-[#38bdf8] hover:underline font-semibold cursor-pointer shrink-0">+24 mnd</button>
+            </div>
+            <input type="date" id="easa-expiry-date" onchange="handleEASASettingChange()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-semibold focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+
+          <div class="min-w-0">
+            <label for="easa-ref-date" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Peildatum controle</label>
+            <input type="date" id="easa-ref-date" onchange="handleEASASettingChange()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]">
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-200 cursor-pointer bg-[#0b1220] border border-[#334155] px-3.5 py-2 rounded-xl">
+            <input type="checkbox" id="easa-manual-refresher" onchange="handleEASASettingChange()" class="w-4 h-4 rounded border-[#334155] bg-[#0b1220] text-emerald-500 focus:ring-emerald-400">
+            <span>Opfrisvlucht (min. 1u FI/CRI) of vrijstelling via Proficiency Check / Skill Test is afgerond</span>
+          </label>
+
+          <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-200 cursor-pointer bg-[#0b1220] border border-[#334155] px-3.5 py-2 rounded-xl">
+            <input type="checkbox" id="easa-recency-pic-only" checked onchange="handleEASASettingChange()" class="w-4 h-4 rounded border-[#334155] bg-[#0b1220] text-[#38bdf8] focus:ring-[#38bdf8]">
+            <span>90-dagen regel: alleen landingen als PIC (solo/gezagvoerder) tellen</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="easa-alert-box" class="hidden"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[#334155]">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-[#f8fafc]">1. Verlenging op ervaring (FCL.740.A)</h3>
+              <p id="easa-window-label" class="text-xs text-[#94a3b8] mt-0.5">Referentievenster (laatste 12 maanden vóór vervaldatum): —</p>
+            </div>
+            <span id="easa-reval-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">
+              IN UITVOERING
+            </span>
+          </div>
+
+          <div id="easa-requirements-list" class="space-y-3"></div>
+
+          <div class="bg-[#0b1220] border border-[#334155] rounded-xl p-3.5 text-xs text-[#94a3b8] space-y-1.5">
+            <div class="font-bold text-[#f8fafc]">Alternatieve route — Proficiency Check (LPC) met examinator:</div>
+            <p id="easa-lpc-window-text">Indien u niet aan de 12 uren/landingen komt, kunt u binnen de laatste <strong>3 maanden vóór de vervaldatum</strong> een Proficiency Check afleggen bij een examinator (FE/CRE) met behoud van de oorspronkelijke vervaldatum.</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[#334155]">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-[#f8fafc]">2. Passagiers meenemen (FCL.060)</h3>
+              <p id="easa-90d-window-label" class="text-xs text-[#94a3b8] mt-0.5">90-dagen regel: min. 3 starten &amp; landingen in de afgelopen 90 dagen</p>
+            </div>
+            <span id="easa-90d-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+              CURRENT
+            </span>
+          </div>
+
+          <div id="easa-90d-cards" class="space-y-3"></div>
+
+          <div class="bg-[#0b1220] border border-[#334155] rounded-xl p-3.5 text-xs text-[#94a3b8] space-y-1">
+            <div class="font-bold text-[#f8fafc]">EASA Part-FCL FCL.060(b)(1) toelichting:</div>
+            <p>U mag enkel passagiers vervoeren als gezagvoerder (PIC) indien u in de voorafgaande <strong>90 dagen</strong> minstens <strong>3 starten en 3 landingen</strong> als <em>pilot flying</em> heeft uitgevoerd in dezelfde klasse (SEP of TMG). Voor nachtvluchten met passagiers geldt bijkomend minstens 1 nachtstart en -landing in de laatste 90 dagen (tenzij IR-houder).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#334155]">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-[#f8fafc]">Meegetelde vluchten in het 12-maanden revalidatievenster</h3>
+            <p class="text-xs text-[#94a3b8]">Overzicht van alle logboekvluchten die binnen de 12 maanden vóór uw vervaldatum vallen voor de geselecteerde rating.</p>
+          </div>
+          <span id="easa-window-flights-count" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-[#0b1220] border border-[#334155] text-[#38bdf8]">0 vluchten</span>
+        </div>
+
+        <div class="overflow-x-auto border border-[#334155] rounded-xl bg-[#0b1220]">
+          <table class="w-full text-xs sm:text-sm text-left border-collapse whitespace-nowrap">
+            <thead class="bg-[#0b1220] text-[#94a3b8] border-b border-[#334155]">
+              <tr>
+                <th class="py-2.5 px-3">Datum</th>
+                <th class="py-2.5 px-3">Route</th>
+                <th class="py-2.5 px-3">Toestel</th>
+                <th class="py-2.5 px-3">Klasse</th>
+                <th class="py-2.5 px-3 text-right">Totale tijd</th>
+                <th class="py-2.5 px-3 text-right">PIC tijd</th>
+                <th class="py-2.5 px-3 text-right">DUAL (FI/CRI)</th>
+                <th class="py-2.5 px-3 text-center">Landingen</th>
+              </tr>
+            </thead>
+            <tbody id="easa-flights-tbody" class="divide-y divide-[#334155]/70 tabular-nums text-[#f8fafc]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="print-loadsheet-area" class="hidden p-8 text-slate-900 bg-white"></div>
+
+  <div id="edit-flight-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-[2px] p-4 no-print overflow-y-auto">
+    <div class="bg-[#1e293b] rounded-2xl shadow-2xl border border-[#334155] max-w-xl w-full p-5 sm:p-6 space-y-4 my-auto text-[#f8fafc]">
+      <div class="flex items-center justify-between border-b border-[#334155] pb-3">
+        <h3 class="text-base sm:text-lg font-bold text-[#f8fafc]">Vlucht wijzigen in Vluchtregister</h3>
+        <button type="button" onclick="closeEditModal()" class="text-[#94a3b8] hover:text-[#f8fafc] font-bold text-lg cursor-pointer">✕</button>
+      </div>
+
+      <input type="hidden" id="edit-id">
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="min-w-0">
+          <label for="edit-date" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Datum</label>
+          <input type="date" id="edit-date" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc]">
+        </div>
+        <div class="min-w-0">
+          <label for="edit-ac-type" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Vliegtuigtype</label>
+          <input type="text" id="edit-ac-type" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc]">
+        </div>
+        <div class="min-w-0">
+          <label for="edit-ac-reg" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Registratie</label>
+          <input type="text" id="edit-ac-reg" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono uppercase">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="min-w-0">
+          <label for="edit-dep-place" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Vertrekplaats</label>
+          <input type="text" id="edit-dep-place" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono uppercase">
+        </div>
+        <div class="min-w-0">
+          <label for="edit-dep-utc" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Vertrek (UTC)</label>
+          <input type="time" id="edit-dep-utc" oninput="recalculateEditDuration()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono">
+        </div>
+        <div class="min-w-0">
+          <label for="edit-arr-place" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Aankomstplaats</label>
+          <input type="text" id="edit-arr-place" oninput="this.value=this.value.toUpperCase()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono uppercase">
+        </div>
+        <div class="min-w-0">
+          <label for="edit-arr-utc" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Aankomst (UTC)</label>
+          <input type="time" id="edit-arr-utc" oninput="recalculateEditDuration()" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="min-w-0">
+          <label for="edit-duration" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Totale tijd</label>
+          <input type="text" id="edit-duration" placeholder="HH:MM" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono font-bold">
+        </div>
+        <div class="min-w-0">
+          <label for="edit-pic-time" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">PIC tijd</label>
+          <input type="text" id="edit-pic-time" placeholder="HH:MM" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono">
+        </div>
+        <div class="min-w-0">
+          <label for="edit-dual-time" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">DUAL tijd</label>
+          <input type="text" id="edit-dual-time" placeholder="HH:MM" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono">
+        </div>
+        <div class="min-w-0">
+          <label for="edit-landings" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Landingen</label>
+          <input type="number" min="1" id="edit-landings" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc] font-mono">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="min-w-0">
+          <label for="edit-pic-name" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">NAAM(EN) PIC</label>
+          <input type="text" id="edit-pic-name" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc]">
+        </div>
+        <div class="min-w-0">
+          <label for="edit-remarks" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1">Opmerkingen</label>
+          <input type="text" id="edit-remarks" class="w-full min-w-0 px-3 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-[#f8fafc]">
+        </div>
+      </div>
+
+      <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-200 cursor-pointer pt-1">
+        <input type="checkbox" id="edit-settled" class="w-4 h-4 rounded border-[#334155] bg-[#0b1220] text-emerald-500 focus:ring-emerald-400">
+        <span>Vlucht is reeds afgerekend</span>
+      </label>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-[#334155]">
+        <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl border border-[#334155] bg-[#0b1220] text-sm font-semibold text-slate-200 hover:bg-slate-800 cursor-pointer">
+          Annuleren
+        </button>
+        <button type="button" onclick="saveEditedFlight()" class="px-4 py-2 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-[#061322] text-sm font-bold cursor-pointer">
+          Wijzig / Opslaan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <datalist id="icao-list">
+    <option value="EBWE">Weelde</option>
+    <option value="EBAW">Antwerpen</option>
+    <option value="EBKT">Kortrijk-Wevelgem</option>
+    <option value="EBOS">Oostende-Brugge</option>
+    <option value="EBCI">Charleroi</option>
+    <option value="EBZH">Hasselt-Kiewit</option>
+    <option value="EBZR">Zoersel-Oostmalle</option>
+    <option value="EBGB">Grimbergen</option>
+    <option value="EHMZ">Midden-Zeeland</option>
+    <option value="EHSE">Breda International (Seppe)</option>
+    <option value="EHBK">Maastricht Aachen</option>
+  </datalist>
+
+  <datalist id="aircraft-type-list">
+    <option value="DR400">Robin DR400/180</option>
+    <option value="SF25C">Falke SF25C (TMG)</option>
+    <option value="C172">Cessna 172</option>
+    <option value="PA28">Piper PA-28</option>
+    <option value="DA40">Diamond DA40</option>
+  </datalist>
+
+  <script>
+    const STORAGE_KEY_FLIGHTS = 'flightdeck_nl_flights_v5';
+    const STORAGE_KEY_ACTIVE = 'flightdeck_nl_active_flight_v1';
+    const STORAGE_KEY_RATES = 'flightdeck_nl_aircraft_rates_v1';
+    const STORAGE_KEY_EASA = 'flightdeck_nl_easa_settings_v1';
+    const STORAGE_KEY_UPDATED_AT = 'flightdeck_nl_updated_at_v1';
+
+    // VUL HIER UW EIGEN FIREBASE REALTIME DATABASE GEGEVENS IN:
+    const FIREBASE_DB_URL = 'https://JOUW-PROJECT-default-rtdb.europe-west1.firebasedatabase.app';
+    const FIREBASE_SECRET_PATH = 'GEHEIME_SLEUTEL_HIER';
+
+    const DEFAULT_AIRCRAFT_RATES = {
+      PS28: 2.50,
+      C152: 2.80,
+      DR400: 3.40,
+      SF25C: 1.85
+    };
+
+    const AIRCRAFT_WB_SPECS = {
+      DR400: {
+        id: 'DR400',
+        name: 'Robin DR400/180',
+        defaultReg: 'OO-NTB',
+        armUnit: 'mm',
+        momUnit: 'mmkg',
+        armDecimals: 1,
+        dow: 608.3,
+        dowArm: 312.95,
+        dowMoment: 190367,
+        armPilot: 408.94,
+        armFront: 408.94,
+        armRear: 1188.72,
+        armBag: 1899.92,
+        armFuel: 1120,
+        fuelDensity: 0.72,
+        maxFuelLiters: 110,
+        burnRateKgPerHour: 25,
+        mtow: 1000,
+        mlw: 1000,
+        maxTraffic: null,
+        hasRearSeat: true,
+        frontLabel: 'Voorpassagier (kg)',
+        cgAft: 564,
+        utilityMaxMass: 910,
+        fwdLimitAtMass(mass) {
+          if (mass <= 750) return 205;
+          if (mass >= 1000) return 428;
+          return 205 + ((mass - 750) / 250) * (428 - 205);
+        },
+        utilityMaxMassAtCg(cg) {
+          if (cg < 205 || cg > 564) return null;
+          if (cg >= 428) return 910;
+          return 750 + ((cg - 205) / (428 - 205)) * (910 - 750);
+        },
+        cgAxisMin: 150,
+        cgAxisMax: 600,
+        cgTickStep: 50,
+        massAxisMin: 600,
+        massAxisMax: 1050,
+        massTickStep: 50
+      },
+      SF25C: {
+        id: 'SF25C',
+        name: 'Falke SF25C (TMG)',
+        defaultReg: 'PH-1271',
+        armUnit: 'm',
+        momUnit: 'mkg',
+        armDecimals: 3,
+        dow: 467.3,
+        dowArm: 2.266,
+        dowMoment: 467.3 * 2.266,
+        armPilot: 1.88,
+        armFront: 1.88,
+        armRear: 0,
+        armBag: 2.45,
+        armFuel: 2.91,
+        fuelDensity: 0.73,
+        maxFuelLiters: 80,
+        burnRateKgPerHour: 11,
+        mtow: 650,
+        mlw: 650,
+        maxTraffic: 180,
+        hasRearSeat: false,
+        frontLabel: 'Passagier / Instructeur (kg)',
+        cgAft: 2.334,
+        utilityMaxMass: null,
+        fwdLimitAtMass() {
+          return 2.143;
+        },
+        utilityMaxMassAtCg() {
+          return null;
+        },
+        cgAxisMin: 2.10,
+        cgAxisMax: 2.38,
+        cgTickStep: 0.04,
+        massAxisMin: 450,
+        massAxisMax: 680,
+        massTickStep: 25
+      }
+    };
+
+    const DEFAULT_FLIGHTS = [
+      { id: 1, date: '2023-06-11', depPlace: 'EBKH', depUTC: '13:30', arrPlace: 'EBKH', arrUTC: '14:30', acType: 'PS28', acReg: 'OO-KCE', duration: '01:00', picName: 'JMA/Meers', landings: 1, picTime: '', dualTime: '01:00', remarks: '', settled: false },
+      { id: 2, date: '2023-06-18', depPlace: 'EBKH', depUTC: '13:00', arrPlace: 'EBKH', arrUTC: '14:24', acType: 'PS28', acReg: 'OO-KCE', duration: '01:24', picName: 'JMA/Meers', landings: 1, picTime: '', dualTime: '01:24', remarks: '', settled: false },
+      { id: 3, date: '2023-06-25', depPlace: 'EBKH', depUTC: '15:00', arrPlace: 'EBKH', arrUTC: '16:18', acType: 'PS28', acReg: 'OO-KCE', duration: '01:18', picName: 'JMA/Meers', landings: 3, picTime: '', dualTime: '01:18', remarks: '', settled: false },
+      { id: 4, date: '2023-07-09', depPlace: 'EBKH', depUTC: '11:30', arrPlace: 'EBKH', arrUTC: '13:06', acType: 'PS28', acReg: 'OO-KCE', duration: '01:36', picName: 'JMA/Meers', landings: 7, picTime: '', dualTime: '01:36', remarks: '', settled: false },
+      { id: 5, date: '2024-04-07', depPlace: 'EBKH', depUTC: '13:00', arrPlace: 'EBKH', arrUTC: '14:18', acType: 'C152', acReg: 'OO-KMG', duration: '01:18', picName: 'JMA/Meers', landings: 3, picTime: '', dualTime: '01:18', remarks: '', settled: false },
+      { id: 6, date: '2024-06-09', depPlace: 'EBKH', depUTC: '15:00', arrPlace: 'EBKH', arrUTC: '16:42', acType: 'C152', acReg: 'OO-KMG', duration: '01:42', picName: 'JMA/Meers', landings: 7, picTime: '', dualTime: '01:42', remarks: '', settled: false },
+      { id: 7, date: '2024-06-23', depPlace: 'EBKH', depUTC: '14:00', arrPlace: 'EBKH', arrUTC: '15:24', acType: 'C152', acReg: 'OO-KMG', duration: '01:24', picName: 'JMA/Meers', landings: 6, picTime: '', dualTime: '01:24', remarks: '', settled: false },
+      { id: 8, date: '2024-08-11', depPlace: 'EBKH', depUTC: '11:30', arrPlace: 'EBKH', arrUTC: '12:30', acType: 'C152', acReg: 'OO-KMG', duration: '01:00', picName: 'JMA/Meers', landings: 6, picTime: '', dualTime: '01:00', remarks: '', settled: false },
+      { id: 9, date: '2024-08-11', depPlace: 'EBKH', depUTC: '12:30', arrPlace: 'EBKH', arrUTC: '12:48', acType: 'C152', acReg: 'OO-KMG', duration: '00:18', picName: 'JMA/Meers', landings: 1, picTime: '00:18', dualTime: '', remarks: '', settled: false },
+      { id: 10, date: '2024-08-18', depPlace: 'EBKH', depUTC: '12:00', arrPlace: 'EBKH', arrUTC: '13:00', acType: 'C152', acReg: 'OO-KMG', duration: '01:00', picName: 'JMA/Meers', landings: 5, picTime: '', dualTime: '01:00', remarks: '', settled: false },
+      { id: 11, date: '2024-08-18', depPlace: 'EBKH', depUTC: '13:00', arrPlace: 'EBKH', arrUTC: '13:24', acType: 'C152', acReg: 'OO-KMG', duration: '00:24', picName: 'JMA/Meers', landings: 3, picTime: '00:24', dualTime: '', remarks: '', settled: false },
+      { id: 12, date: '2024-09-01', depPlace: 'EBKH', depUTC: '14:30', arrPlace: 'EBKH', arrUTC: '15:54', acType: 'C152', acReg: 'OO-KMG', duration: '01:24', picName: 'JMA/Meers', landings: 7, picTime: '01:24', dualTime: '', remarks: '', settled: false },
+      { id: 13, date: '2024-09-15', depPlace: 'EBKH', depUTC: '13:00', arrPlace: 'EBKH', arrUTC: '14:00', acType: 'C152', acReg: 'OO-KMG', duration: '01:00', picName: 'JMA/Meers', landings: 4, picTime: '', dualTime: '01:00', remarks: '', settled: false },
+      { id: 14, date: '2024-09-15', depPlace: 'EBKH', depUTC: '14:00', arrPlace: 'EBKH', arrUTC: '14:24', acType: 'C152', acReg: 'OO-KMG', duration: '00:24', picName: 'JMA/Meers', landings: 2, picTime: '00:24', dualTime: '', remarks: '', settled: false },
+      { id: 15, date: '2024-09-29', depPlace: 'EBKH', depUTC: '13:00', arrPlace: 'EBKH', arrUTC: '14:06', acType: 'C152', acReg: 'OO-KMG', duration: '01:06', picName: 'JMA/Meers', landings: 6, picTime: '01:06', dualTime: '', remarks: '', settled: false },
+      { id: 16, date: '2024-10-06', depPlace: 'EBKH', depUTC: '15:00', arrPlace: 'EBKH', arrUTC: '16:12', acType: 'C152', acReg: 'OO-KMG', duration: '01:12', picName: 'JMA/Meers', landings: 6, picTime: '', dualTime: '01:12', remarks: '', settled: false },
+      { id: 17, date: '2024-10-27', depPlace: 'EBKH', depUTC: '15:00', arrPlace: 'EBKH', arrUTC: '16:06', acType: 'C152', acReg: 'OO-KMG', duration: '01:06', picName: 'JMA/Meers', landings: 6, picTime: '01:06', dualTime: '', remarks: '', settled: false },
+      { id: 18, date: '2025-04-20', depPlace: 'EBKH', depUTC: '11:15', arrPlace: 'EBWE', arrUTC: '11:39', acType: 'C152', acReg: 'OO-KMG', duration: '00:24', picName: 'JMA/Meers', landings: 1, picTime: '', dualTime: '00:24', remarks: '', settled: false },
+      { id: 19, date: '2025-04-20', depPlace: 'EBWE', depUTC: '12:40', arrPlace: 'EBKH', arrUTC: '14:04', acType: 'C152', acReg: 'OO-KMG', duration: '01:24', picName: 'JMA/Meers', landings: 5, picTime: '', dualTime: '01:24', remarks: '', settled: false },
+      { id: 20, date: '2025-05-11', depPlace: 'EBKH', depUTC: '10:30', arrPlace: 'EBKH', arrUTC: '11:00', acType: 'C152', acReg: 'OO-KMG', duration: '00:30', picName: 'JMA/Meers', landings: 4, picTime: '', dualTime: '00:30', remarks: '', settled: false },
+      { id: 21, date: '2025-05-11', depPlace: 'EBKH', depUTC: '11:00', arrPlace: 'EBKH', arrUTC: '11:36', acType: 'C152', acReg: 'OO-KMG', duration: '00:36', picName: 'JMA/Meers', landings: 3, picTime: '00:36', dualTime: '', remarks: '', settled: false },
+      { id: 22, date: '2025-05-18', depPlace: 'EBKH', depUTC: '10:45', arrPlace: 'EBKH', arrUTC: '11:33', acType: 'C152', acReg: 'OO-KMG', duration: '00:48', picName: 'JMA/Meers', landings: 5, picTime: '', dualTime: '00:48', remarks: '', settled: false },
+      { id: 23, date: '2025-05-18', depPlace: 'EBKH', depUTC: '11:33', arrPlace: 'EBKH', arrUTC: '12:15', acType: 'C152', acReg: 'OO-KMG', duration: '00:42', picName: 'JMA/Meers', landings: 3, picTime: '00:42', dualTime: '', remarks: '', settled: false },
+      { id: 24, date: '2025-06-29', depPlace: 'EBKH', depUTC: '12:00', arrPlace: 'EBKH', arrUTC: '13:06', acType: 'C152', acReg: 'OO-KMG', duration: '01:06', picName: 'JMA/Meers', landings: 1, picTime: '', dualTime: '01:06', remarks: '', settled: false },
+      { id: 25, date: '2025-07-12', depPlace: 'EBKH', depUTC: '14:30', arrPlace: 'EBKH', arrUTC: '15:36', acType: 'C152', acReg: 'OO-KMG', duration: '01:06', picName: 'JMA/Meers', landings: 1, picTime: '', dualTime: '01:06', remarks: '', settled: false },
+      { id: 26, date: '2025-07-17', depPlace: 'EBKH', depUTC: '17:00', arrPlace: 'EBKH', arrUTC: '18:48', acType: 'C152', acReg: 'OO-KMG', duration: '01:48', picName: 'JMA/Meers', landings: 1, picTime: '', dualTime: '01:48', remarks: '', settled: false },
+      { id: 27, date: '2025-08-17', depPlace: 'EBKH', depUTC: '12:15', arrPlace: 'EBBT', arrUTC: '13:02', acType: 'C152', acReg: 'OO-KMG', duration: '00:47', picName: 'JMA/Meers', landings: 1, picTime: '', dualTime: '00:47', remarks: '', settled: false },
+      { id: 28, date: '2025-08-17', depPlace: 'EBBT', depUTC: '13:15', arrPlace: 'EBKH', arrUTC: '14:09', acType: 'C152', acReg: 'OO-KMG', duration: '00:54', picName: 'JMA/Meers', landings: 1, picTime: '', dualTime: '00:54', remarks: '', settled: false },
+      { id: 29, date: '2025-08-24', depPlace: 'EBKH', depUTC: '10:45', arrPlace: 'EBWE', arrUTC: '11:45', acType: 'C152', acReg: 'OO-KMG', duration: '01:00', picName: 'Meers', landings: 1, picTime: '01:00', dualTime: '', remarks: '', settled: false },
+      { id: 30, date: '2025-08-24', depPlace: 'EBWE', depUTC: '14:00', arrPlace: 'EBKH', arrUTC: '14:30', acType: 'C152', acReg: 'OO-KMG', duration: '00:30', picName: 'Meers', landings: 1, picTime: '00:30', dualTime: '', remarks: '', settled: false },
+      { id: 31, date: '2026-02-07', depPlace: 'EBKH', depUTC: '10:45', arrPlace: 'EBKH', arrUTC: '11:46', acType: 'C152', acReg: 'OO-KMG', duration: '01:01', picName: 'Gubel / Meers', landings: 6, picTime: '', dualTime: '01:01', remarks: '', settled: false },
+      { id: 32, date: '2026-02-07', depPlace: 'EBKH', depUTC: '12:30', arrPlace: 'EBKH', arrUTC: '13:00', acType: 'C152', acReg: 'OO-KMG', duration: '00:30', picName: 'Meers', landings: 3, picTime: '00:30', dualTime: '', remarks: '', settled: false },
+      { id: 33, date: '2026-02-14', depPlace: 'EBKH', depUTC: '13:30', arrPlace: 'EBKT', arrUTC: '14:30', acType: 'C152', acReg: 'OO-KMG', duration: '01:00', picName: 'Gubel / Meers', landings: 1, picTime: '', dualTime: '01:00', remarks: '', settled: false },
+      { id: 34, date: '2026-02-14', depPlace: 'EBKT', depUTC: '15:14', arrPlace: 'EBKH', arrUTC: '16:50', acType: 'C152', acReg: 'OO-KMG', duration: '01:36', picName: 'Gubel / Meers', landings: 1, picTime: '', dualTime: '01:36', remarks: '', settled: false },
+      { id: 35, date: '2026-03-07', depPlace: 'EBKH', depUTC: '14:00', arrPlace: 'EBKH', arrUTC: '15:06', acType: 'C152', acReg: 'OO-KMG', duration: '01:06', picName: 'Gubel / Meers', landings: 1, picTime: '', dualTime: '01:06', remarks: '', settled: false },
+      { id: 36, date: '2026-04-12', depPlace: 'EBKH', depUTC: '11:21', arrPlace: 'EBKH', arrUTC: '12:39', acType: 'C152', acReg: 'OO-KMG', duration: '01:18', picName: 'JMA/Meers', landings: 2, picTime: '', dualTime: '01:18', remarks: '', settled: false },
+      { id: 37, date: '2026-04-19', depPlace: 'EBKH', depUTC: '12:35', arrPlace: 'EBST', arrUTC: '13:11', acType: 'C152', acReg: 'OO-KMG', duration: '00:36', picName: 'JMA/Meers', landings: 1, picTime: '', dualTime: '00:36', remarks: '', settled: false },
+      { id: 38, date: '2026-04-19', depPlace: 'EBST', depUTC: '14:00', arrPlace: 'EBKH', arrUTC: '14:48', acType: 'C152', acReg: 'OO-KMG', duration: '00:48', picName: 'JMA/Meers', landings: 1, picTime: '', dualTime: '00:48', remarks: '', settled: false },
+      { id: 39, date: '2026-04-26', depPlace: 'EBKH', depUTC: '12:35', arrPlace: 'EBBT', arrUTC: '13:17', acType: 'C152', acReg: 'OO-KMG', duration: '00:42', picName: 'Meers', landings: 1, picTime: '00:42', dualTime: '', remarks: '', settled: false },
+      { id: 40, date: '2026-04-26', depPlace: 'EBBT', depUTC: '13:57', arrPlace: 'EBKH', arrUTC: '14:39', acType: 'C152', acReg: 'OO-KMG', duration: '00:42', picName: 'Meers', landings: 1, picTime: '00:42', dualTime: '', remarks: '', settled: false },
+      { id: 41, date: '2026-06-07', depPlace: 'EBKH', depUTC: '13:23', arrPlace: 'EBOS', arrUTC: '15:05', acType: 'C152', acReg: 'OO-KMG', duration: '01:42', picName: 'JMA/Meers', landings: 1, picTime: '', dualTime: '01:42', remarks: '', settled: false },
+      { id: 42, date: '2026-06-07', depPlace: 'EBOS', depUTC: '14:53', arrPlace: 'EBKH', arrUTC: '16:11', acType: 'C152', acReg: 'OO-KMG', duration: '01:18', picName: 'JMA/Meers', landings: 1, picTime: '', dualTime: '01:18', remarks: '', settled: false },
+      { id: 43, date: '2026-06-14', depPlace: 'EBKH', depUTC: '11:47', arrPlace: 'EHMZ', arrUTC: '12:47', acType: 'C152', acReg: 'OO-KMG', duration: '01:00', picName: 'JMA/Meers', landings: 1, picTime: '', dualTime: '01:00', remarks: '', settled: false },
+      { id: 44, date: '2026-06-14', depPlace: 'EHMZ', depUTC: '13:28', arrPlace: 'EBKH', arrUTC: '14:22', acType: 'C152', acReg: 'OO-KMG', duration: '00:54', picName: 'JMA/Meers', landings: 1, picTime: '', dualTime: '00:54', remarks: '', settled: false },
+      { id: 45, date: '2026-06-20', depPlace: 'EBKH', depUTC: '15:45', arrPlace: 'EBKH', arrUTC: '17:09', acType: 'C152', acReg: 'OO-KMG', duration: '01:24', picName: 'JMA/Meers', landings: 1, picTime: '', dualTime: '01:24', remarks: '', settled: false },
+      { id: 46, date: '2026-07-05', depPlace: 'EBKH', depUTC: '11:53', arrPlace: 'EBOS', arrUTC: '13:29', acType: 'C152', acReg: 'OO-KMG', duration: '01:36', picName: 'Meers', landings: 1, picTime: '01:36', dualTime: '', remarks: '', settled: false },
+      { id: 47, date: '2026-07-05', depPlace: 'EBOS', depUTC: '14:28', arrPlace: 'EBWE', arrUTC: '15:40', acType: 'C152', acReg: 'OO-KMG', duration: '01:12', picName: 'Meers', landings: 1, picTime: '01:12', dualTime: '', remarks: '', settled: false },
+      { id: 48, date: '2026-07-05', depPlace: 'EBWE', depUTC: '16:15', arrPlace: 'EBKH', arrUTC: '16:39', acType: 'C152', acReg: 'OO-KMG', duration: '00:24', picName: 'Meers', landings: 1, picTime: '00:24', dualTime: '', remarks: '', settled: false },
+      { id: 49, date: '2026-08-23', depPlace: 'EBKH', depUTC: '13:22', arrPlace: 'EBKH', arrUTC: '15:04', acType: 'C152', acReg: 'OO-KMG', duration: '01:42', picName: 'JMA/Meers', landings: 1, picTime: '', dualTime: '01:42', remarks: '', settled: false },
+      { id: 50, date: '2026-10-13', depPlace: 'EBKH', depUTC: '13:02', arrPlace: 'EBKH', arrUTC: '14:08', acType: 'C152', acReg: 'OO-KMG', duration: '01:06', picName: 'Gubel / Meers', landings: 6, picTime: '', dualTime: '01:06', remarks: '', settled: false },
+      { id: 51, date: '2026-10-27', depPlace: 'EBKH', depUTC: '09:10', arrPlace: 'EBKH', arrUTC: '10:52', acType: 'C152', acReg: 'OO-KMG', duration: '01:42', picName: 'J De Bruyn / Meers', landings: 3, picTime: '', dualTime: '01:42', remarks: '', settled: false },
+      { id: 52, date: '2026-11-14', depPlace: 'EBWE', depUTC: '13:00', arrPlace: 'EBWE', arrUTC: '13:46', acType: 'DR400', acReg: 'OO-NTB', duration: '00:46', picName: 'JMA/Meers', landings: 6, picTime: '', dualTime: '00:46', remarks: '', settled: false },
+      { id: 53, date: '2026-11-22', depPlace: 'EBWE', depUTC: '13:00', arrPlace: 'EBWE', arrUTC: '13:32', acType: 'DR400', acReg: 'OO-NTB', duration: '00:32', picName: 'Meers', landings: 3, picTime: '00:32', dualTime: '', remarks: '', settled: false }
+    ];
+
+    let selectedWBAircraft = 'DR400';
+    let flights = [];
+    let activeFlight = null;
+    let isStartTimeLocked = false;
+    let aircraftRates = { ...DEFAULT_AIRCRAFT_RATES };
+    let easaSettings = {
+      ratingScope: 'SEP_TMG',
+      testDate: '2026-10-27',
+      expiryDate: '2028-10-31',
+      refDate: '',
+      manualRefresher: false,
+      recencyPicOnly: true
+    };
+    let latestWBResult = null;
+    let toastTimeout = null;
+    let isApplyingCloudData = false;
+    let cloudPushTimer = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const todayUTC = new Date().toISOString().split('T')[0];
+        const wbDateInput = document.getElementById('wb-date');
+        const flightDateInput = document.getElementById('flight-date');
+        if (wbDateInput) wbDateInput.value = todayUTC;
+        if (flightDateInput) flightDateInput.value = todayUTC;
+
+        loadRatesFromStorage();
+        loadFlightsFromStorage();
+        loadActiveFlightFromStorage();
+        loadEASASettingsFromStorage(todayUTC);
+
+        selectWBAircraft('DR400');
+        updateUTCClockAndStartTime();
+        recalculateFlightDurationPreview();
+        renderLogbook();
+        renderInvoiceTab();
+        renderEASATab();
+
+        syncFromCloud(false);
+        setInterval(updateUTCClockAndStartTime, 1000);
+      } catch (err) {
+        showToast('Initialisatiefout: ' + err.message, 'error');
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncFromCloud(false);
+      }
+    });
+
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        calculateWB();
+        window.scrollTo(0, window.scrollY);
+      }, 150);
+    });
+
+    function switchMainTab(tabName) {
+      const views = {
+        wb: document.getElementById('view-wb'),
+        flight: document.getElementById('view-flight'),
+        logbook: document.getElementById('view-logbook'),
+        invoice: document.getElementById('view-invoice'),
+        easa: document.getElementById('view-easa')
+      };
+      const buttons = {
+        wb: document.getElementById('tab-btn-wb'),
+        flight: document.getElementById('tab-btn-flight'),
+        logbook: document.getElementById('tab-btn-logbook'),
+        invoice: document.getElementById('tab-btn-invoice'),
+        easa: document.getElementById('tab-btn-easa')
+      };
+
+      Object.keys(views).forEach((key) => {
+        if (!views[key] || !buttons[key]) return;
+        const isActive = key === tabName;
+        views[key].classList.toggle('hidden', !isActive);
+        if (isActive) {
+          buttons[key].classList.remove('text-[#94a3b8]', 'hover:text-[#f8fafc]', 'border-transparent');
+          buttons[key].classList.add('bg-[#1e293b]', 'text-[#f8fafc]', 'border-[#38bdf8]');
+        } else {
+          buttons[key].classList.remove('bg-[#1e293b]', 'text-[#f8fafc]', 'border-[#38bdf8]');
+          buttons[key].classList.add('text-[#94a3b8]', 'hover:text-[#f8fafc]', 'border-transparent');
+        }
+      });
+
+      if (tabName === 'logbook') renderLogbook();
+      if (tabName === 'invoice') renderInvoiceTab();
+      if (tabName === 'easa') renderEASATab();
+      if (tabName === 'wb') calculateWB();
+    }
+
+    function showToast(message, type = 'info') {
+      const banner = document.getElementById('toast-banner');
+      if (!banner) return;
+      const styles = {
+        success: 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200',
+        error: 'bg-rose-500/20 border-rose-400/50 text-rose-200',
+        info: 'bg-sky-500/20 border-[#38bdf8]/50 text-sky-200'
+      };
+      banner.className = 'max-w-6xl mx-auto px-4 mt-3 no-print';
+      banner.innerHTML = `
+        <div class="rounded-xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-md flex items-center justify-between gap-3 ${styles[type] || styles.info}">
+          <span>${escapeHtml(message)}</span>
+          <button type="button" onclick="hideToast()" class="text-xs font-bold opacity-80 hover:opacity-100 cursor-pointer shrink-0">✕</button>
+        </div>
+      `;
+      banner.classList.remove('hidden');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(hideToast, 4500);
+    }
+
+    function hideToast() {
+      const banner = document.getElementById('toast-banner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function setCloudStatusUI(state, label) {
+      const dot = document.getElementById('cloud-sync-dot');
+      const text = document.getElementById('cloud-sync-text');
+      if (!dot || !text) return;
+      text.textContent = label;
+      if (state === 'ok') {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400';
+      } else if (state === 'syncing') {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-sky-400 animate-pulse';
+      } else if (state === 'error') {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-rose-400';
+      } else {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-slate-400';
+      }
+    }
+
+    function isCloudConfigured() {
+      return (
+        typeof FIREBASE_DB_URL === 'string' &&
+        FIREBASE_DB_URL.startsWith('https://') &&
+        !FIREBASE_DB_URL.includes('JOUW-PROJECT') &&
+        typeof FIREBASE_SECRET_PATH === 'string' &&
+        FIREBASE_SECRET_PATH.trim().length > 0 &&
+        FIREBASE_SECRET_PATH !== 'GEHEIME_SLEUTEL_HIER'
+      );
+    }
+
+    function getCloudEndpoint() {
+      const base = FIREBASE_DB_URL.replace(/\/+$/, '');
+      return `${base}/flightdeck/${encodeURIComponent(FIREBASE_SECRET_PATH.trim())}.json`;
+    }
+
+    function getLocalUpdatedAt() {
+      return Number(localStorage.getItem(STORAGE_KEY_UPDATED_AT) || 0);
+    }
+
+    function setLocalUpdatedAt(timestamp) {
+      localStorage.setItem(STORAGE_KEY_UPDATED_AT, String(timestamp));
+    }
+
+    function markLocalChangeAndPush() {
+      if (isApplyingCloudData) return;
+      const nowTs = Date.now();
+      setLocalUpdatedAt(nowTs);
+
+      if (!isCloudConfigured()) {
+        setCloudStatusUI('idle', 'Cloud: niet ingesteld');
+        return;
+      }
+
+      setCloudStatusUI('syncing', 'Cloud: opslaan...');
+      if (cloudPushTimer) clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => {
+        pushStateToCloud(nowTs);
+      }, 400);
+    }
+
+    async function pushStateToCloud(timestamp = Date.now()) {
+      if (!isCloudConfigured()) return;
+      try {
+        setCloudStatusUI('syncing', 'Cloud: opslaan...');
+        const payload = {
+          updatedAt: timestamp,
+          flights,
+          aircraftRates,
+          easaSettings
+        };
+        const res = await fetch(getCloudEndpoint(), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setCloudStatusUI('ok', 'Cloud: gesynct');
+      } catch (err) {
+        setCloudStatusUI('error', 'Cloud: fout');
+        showToast('Cloud-sync mislukt (lokaal wel opgeslagen): ' + err.message, 'error');
+      }
+    }
+
+    async function syncFromCloud(showFeedback = false) {
+      if (!isCloudConfigured()) {
+        setCloudStatusUI('idle', 'Cloud: niet ingesteld');
+        if (showFeedback) {
+          showToast('Vul eerst FIREBASE_DB_URL en FIREBASE_SECRET_PATH in index.html in.', 'info');
+        }
+        return;
+      }
+
+      try {
+        setCloudStatusUI('syncing', 'Cloud: laden...');
+        const res = await fetch(getCloudEndpoint(), { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const cloudData = await res.json();
+        const localTs = getLocalUpdatedAt();
+
+        if (!cloudData || typeof cloudData !== 'object') {
+          if (localTs > 0) {
+            await pushStateToCloud(localTs);
+          } else {
+            const initTs = Date.now();
+            setLocalUpdatedAt(initTs);
+            await pushStateToCloud(initTs);
+          }
+          setCloudStatusUI('ok', 'Cloud: gesynct');
+          return;
+        }
+
+        const cloudTs = Number(cloudData.updatedAt) || 0;
+
+        if (cloudTs > localTs) {
+          isApplyingCloudData = true;
+
+          if (Array.isArray(cloudData.flights)) {
+            flights = cloudData.flights;
+            localStorage.setItem(STORAGE_KEY_FLIGHTS, JSON.stringify(flights));
+          }
+          if (cloudData.aircraftRates && typeof cloudData.aircraftRates === 'object') {
+            aircraftRates = { ...DEFAULT_AIRCRAFT_RATES, ...cloudData.aircraftRates };
+            localStorage.setItem(STORAGE_KEY_RATES, JSON.stringify(aircraftRates));
+          }
+          if (cloudData.easaSettings && typeof cloudData.easaSettings === 'object') {
+            const todayUTC = new Date().toISOString().split('T')[0];
+            easaSettings = {
+              ...easaSettings,
+              ...cloudData.easaSettings,
+              refDate: cloudData.easaSettings.refDate || todayUTC
+            };
+            localStorage.setItem(STORAGE_KEY_EASA, JSON.stringify(easaSettings));
+            syncEASAInputsFromState();
+          }
+
+          setLocalUpdatedAt(cloudTs);
+          renderLogbook();
+          renderInvoiceTab();
+          renderEASATab();
+          isApplyingCloudData = false;
+
+          setCloudStatusUI('ok', 'Cloud: gesynct');
+          if (showFeedback) {
+            showToast('Nieuwste gegevens opgehaald uit de cloud.', 'success');
+          }
+        } else if (localTs > cloudTs) {
+          await pushStateToCloud(localTs);
+          if (showFeedback) {
+            showToast('Lokale wijzigingen naar de cloud verzonden.', 'success');
+          }
+        } else {
+          setCloudStatusUI('ok', 'Cloud: gesynct');
+          if (showFeedback) {
+            showToast('Gegevens zijn al actueel met de cloud.', 'info');
+          }
+        }
+      } catch (err) {
+        isApplyingCloudData = false;
+        setCloudStatusUI('error', 'Cloud: fout');
+        if (showFeedback) {
+          showToast('Kon cloud niet bereiken: ' + err.message, 'error');
+        }
+      }
+    }
+
+    function getCurrentUTCHM() {
+      const now = new Date();
+      const hh = String(now.getUTCHours()).padStart(2, '0');
+      const mm = String(now.getUTCMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function getCurrentUTCSeconds() {
+      const now = new Date();
+      const hh = String(now.getUTCHours()).padStart(2, '0');
+      const mm = String(now.getUTCMinutes()).padStart(2, '0');
+      const ss = String(now.getUTCSeconds()).padStart(2, '0');
+      return `${hh}:${mm}:${ss} UTC`;
+    }
+
+    function updateUTCClockAndStartTime() {
+      const clockEl = document.getElementById('header-utc-clock');
+      if (clockEl) clockEl.textContent = getCurrentUTCSeconds();
+
+      const startInput = document.getElementById('flight-dep-utc');
+      if (startInput && !isStartTimeLocked) {
+        startInput.value = getCurrentUTCHM();
+        recalculateFlightDurationPreview();
+      }
+    }
+
+    function handleManualStartTimeEdit() {
+      isStartTimeLocked = true;
+      updateStartTimeStatusBadge();
+      recalculateFlightDurationPreview();
+    }
+
+    function resetStartTimeToLiveUTC() {
+      if (activeFlight) {
+        showToast('Starttijd is vastgezet voor de actieve vlucht. Annuleer of rond de vlucht af om live UTC te hervatten.', 'info');
+        return;
+      }
+      isStartTimeLocked = false;
+      const startInput = document.getElementById('flight-dep-utc');
+      if (startInput) startInput.value = getCurrentUTCHM();
+      updateStartTimeStatusBadge();
+      recalculateFlightDurationPreview();
+    }
+
+    function updateStartTimeStatusBadge() {
+      const badge = document.getElementById('start-time-status-badge');
+      if (!badge) return;
+      if (isStartTimeLocked) {
+        badge.textContent = activeFlight ? 'Vastgezet (vlucht gestart)' : 'Handmatig / vastgezet';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+      } else {
+        badge.textContent = 'Volgt actuele UTC';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      }
+    }
+
+    function minutesToHHMM(totalMinutes) {
+      const safe = Math.max(0, Math.round(Number(totalMinutes) || 0));
+      const hours = Math.floor(safe / 60);
+      const mins = safe % 60;
+      return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+    }
+
+    function hhmmToMinutes(hhmm) {
+      if (!hhmm || typeof hhmm !== 'string' || !hhmm.includes(':')) return 0;
+      const parts = hhmm.split(':').map(Number);
+      if (parts.length < 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) return 0;
+      return Math.max(0, parts[0] * 60 + parts[1]);
+    }
+
+    function addMinutesToHHMM(startHHMM, addMins) {
+      if (!startHHMM || !startHHMM.includes(':')) return '';
+      const [h, m] = startHHMM.split(':').map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m)) return '';
+      const baseMins = h * 60 + m;
+      const targetMins = (((baseMins + Math.round(addMins)) % 1440) + 1440) % 1440;
+      return minutesToHHMM(targetMins);
+    }
+
+    function diffHHMMMinutes(startHHMM, endHHMM) {
+      if (!startHHMM || !endHHMM || !startHHMM.includes(':') || !endHHMM.includes(':')) return null;
+      const [h1, m1] = startHHMM.split(':').map(Number);
+      const [h2, m2] = endHHMM.split(':').map(Number);
+      if ([h1, m1, h2, m2].some(Number.isNaN)) return null;
+      let diff = (h2 * 60 + m2) - (h1 * 60 + m1);
+      if (diff < 0) diff += 1440;
+      return diff;
+    }
+
+    function handleFlightAircraftChange() {
+      const typeInput = document.getElementById('flight-ac-type');
+      const regInput = document.getElementById('flight-reg');
+      if (!typeInput || !regInput) return;
+      const normalized = typeInput.value.trim().toUpperCase();
+      if (normalized === 'DR400') {
+        regInput.value = 'OO-NTB';
+      } else if (normalized === 'SF25C') {
+        regInput.value = 'PH-1271';
+      }
+    }
+
+    function recalculateFlightDurationPreview() {
+      const startUTC = document.getElementById('flight-dep-utc')?.value || '';
+      const arrUTCInput = document.getElementById('flight-arr-utc');
+      const hobbsStartRaw = document.getElementById('hobbs-start')?.value;
+      const hobbsEndRaw = document.getElementById('hobbs-end')?.value;
+      const role = document.getElementById('flight-role')?.value || 'PIC';
+
+      const hasHobbsStart = hobbsStartRaw !== '' && hobbsStartRaw !== undefined && !Number.isNaN(Number(hobbsStartRaw));
+      const hasHobbsEnd = hobbsEndRaw !== '' && hobbsEndRaw !== undefined && !Number.isNaN(Number(hobbsEndRaw));
+
+      let totalMins = 0;
+      let hobbsDeltaHours = null;
+
+      if (hasHobbsStart && hasHobbsEnd) {
+        const hStart = Number(hobbsStartRaw);
+        const hEnd = Number(hobbsEndRaw);
+        if (hEnd >= hStart) {
+          hobbsDeltaHours = hEnd - hStart;
+          totalMins = Math.round(hobbsDeltaHours * 60);
+          if (startUTC && arrUTCInput && document.activeElement !== arrUTCInput) {
+            arrUTCInput.value = addMinutesToHHMM(startUTC, totalMins);
+          }
+        }
+      } else if (startUTC && arrUTCInput && arrUTCInput.value) {
+        const utcDiff = diffHHMMMinutes(startUTC, arrUTCInput.value);
+        if (utcDiff !== null) totalMins = utcDiff;
+      }
+
+      const formattedDuration = minutesToHHMM(totalMins);
+      const durEl = document.getElementById('calculated-duration-preview');
+      const hobbsDeltaEl = document.getElementById('hobbs-delta-preview');
+      const picPreviewEl = document.getElementById('preview-pic-time');
+      const dualPreviewEl = document.getElementById('preview-dual-time');
+
+      if (durEl) durEl.textContent = formattedDuration;
+      if (hobbsDeltaEl) {
+        hobbsDeltaEl.textContent = hobbsDeltaHours !== null ? `${hobbsDeltaHours.toFixed(1)} u Hobbs` : '— u';
+      }
+      if (picPreviewEl) picPreviewEl.textContent = role === 'PIC' ? formattedDuration : '00:00';
+      if (dualPreviewEl) dualPreviewEl.textContent = role === 'DUAL' ? formattedDuration : '00:00';
+    }
+
+    function startFlightNow() {
+      const depUTC = getCurrentUTCHM();
+      const startInput = document.getElementById('flight-dep-utc');
+      if (startInput) startInput.value = depUTC;
+
+      isStartTimeLocked = true;
+      updateStartTimeStatusBadge();
+
+      activeFlight = {
+        date: document.getElementById('flight-date')?.value || new Date().toISOString().split('T')[0],
+        acType: (document.getElementById('flight-ac-type')?.value || 'DR400').trim().toUpperCase(),
+        acReg: (document.getElementById('flight-reg')?.value || '').trim().toUpperCase(),
+        depPlace: (document.getElementById('flight-dep-place')?.value || '').trim().toUpperCase(),
+        arrPlace: (document.getElementById('flight-arr-place')?.value || '').trim().toUpperCase(),
+        depUTC,
+        hobbsStart: document.getElementById('hobbs-start')?.value || '',
+        picName: document.getElementById('flight-pic-name')?.value || '',
+        role: document.getElementById('flight-role')?.value || 'PIC',
+        landings: Number(document.getElementById('flight-landings')?.value) || 1,
+        remarks: document.getElementById('flight-remarks')?.value || ''
+      };
+
+      saveActiveFlightToStorage();
+      renderActiveFlightBanner();
+      recalculateFlightDurationPreview();
+      showToast(`Vlucht gestart om ${depUTC} UTC. Starttijd blijft vastgezet tot opslaan.`, 'success');
+    }
+
+    function cancelActiveFlight() {
+      activeFlight = null;
+      isStartTimeLocked = false;
+      localStorage.removeItem(STORAGE_KEY_ACTIVE);
+      renderActiveFlightBanner();
+      updateStartTimeStatusBadge();
+      updateUTCClockAndStartTime();
+      showToast('Actieve vlucht geannuleerd; starttijd volgt weer actuele UTC.', 'info');
+    }
+
+    function saveActiveFlightToStorage() {
+      try {
+        if (activeFlight) {
+          localStorage.setItem(STORAGE_KEY_ACTIVE, JSON.stringify(activeFlight));
+        } else {
+          localStorage.removeItem(STORAGE_KEY_ACTIVE);
+        }
+      } catch (e) {}
+    }
+
+    function loadActiveFlightFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_ACTIVE);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.depUTC) {
+          activeFlight = parsed;
+          isStartTimeLocked = true;
+          const startInput = document.getElementById('flight-dep-utc');
+          if (startInput) startInput.value = parsed.depUTC;
+          if (parsed.date && document.getElementById('flight-date')) document.getElementById('flight-date').value = parsed.date;
+          if (parsed.acType && document.getElementById('flight-ac-type')) document.getElementById('flight-ac-type').value = parsed.acType;
+          if (parsed.acReg && document.getElementById('flight-reg')) document.getElementById('flight-reg').value = parsed.acReg;
+          if (parsed.depPlace && document.getElementById('flight-dep-place')) document.getElementById('flight-dep-place').value = parsed.depPlace;
+          if (parsed.arrPlace && document.getElementById('flight-arr-place')) document.getElementById('flight-arr-place').value = parsed.arrPlace;
+          if (parsed.hobbsStart !== undefined && document.getElementById('hobbs-start')) document.getElementById('hobbs-start').value = parsed.hobbsStart;
+          if (parsed.picName && document.getElementById('flight-pic-name')) document.getElementById('flight-pic-name').value = parsed.picName;
+          if (parsed.role && document.getElementById('flight-role')) document.getElementById('flight-role').value = parsed.role;
+          if (parsed.landings && document.getElementById('flight-landings')) document.getElementById('flight-landings').value = parsed.landings;
+          if (parsed.remarks !== undefined && document.getElementById('flight-remarks')) document.getElementById('flight-remarks').value = parsed.remarks;
+        }
+      } catch (e) {}
+      renderActiveFlightBanner();
+      updateStartTimeStatusBadge();
+    }
+
+    function renderActiveFlightBanner() {
+      const card = document.getElementById('active-flight-card');
+      const dot = document.getElementById('active-tab-dot');
+      if (!card || !dot) return;
+
+      if (activeFlight) {
+        card.classList.remove('hidden');
+        dot.classList.remove('hidden');
+        document.getElementById('active-flight-reg').textContent = `${activeFlight.acReg || '—'} (${activeFlight.acType || '—'})`;
+        document.getElementById('active-flight-info').textContent =
+          `Gestart om ${activeFlight.depUTC} UTC • Route ${activeFlight.depPlace || '—'} → ${activeFlight.arrPlace || '—'}${activeFlight.hobbsStart ? ' • Hobbs start: ' + activeFlight.hobbsStart : ''}`;
+      } else {
+        card.classList.add('hidden');
+        dot.classList.add('hidden');
+      }
+    }
+
+    function saveFlightToLogbook() {
+      const date = document.getElementById('flight-date')?.value || new Date().toISOString().split('T')[0];
+      const acType = (document.getElementById('flight-ac-type')?.value || 'DR400').trim().toUpperCase();
+      const acReg = (document.getElementById('flight-reg')?.value || '').trim().toUpperCase();
+      const depPlace = (document.getElementById('flight-dep-place')?.value || '').trim().toUpperCase();
+      const arrPlace = (document.getElementById('flight-arr-place')?.value || '').trim().toUpperCase();
+      const depUTC = document.getElementById('flight-dep-utc')?.value || getCurrentUTCHM();
+      const arrUTCInput = document.getElementById('flight-arr-utc');
+      const hobbsStartRaw = document.getElementById('hobbs-start')?.value;
+      const hobbsEndRaw = document.getElementById('hobbs-end')?.value;
+      const picName = (document.getElementById('flight-pic-name')?.value || '').trim();
+      const role = document.getElementById('flight-role')?.value || 'PIC';
+      const landings = Math.max(1, Number(document.getElementById('flight-landings')?.value) || 1);
+      const remarks = (document.getElementById('flight-remarks')?.value || '').trim();
+
+      if (!acReg) {
+        showToast('Vul een registratie in voordat u de vlucht opslaat.', 'error');
+        return;
+      }
+
+      const hasHobbsStart = hobbsStartRaw !== '' && hobbsStartRaw !== undefined && !Number.isNaN(Number(hobbsStartRaw));
+      const hasHobbsEnd = hobbsEndRaw !== '' && hobbsEndRaw !== undefined && !Number.isNaN(Number(hobbsEndRaw));
+
+      let totalMins = 0;
+      let arrUTC = arrUTCInput?.value || '';
+
+      if (hasHobbsStart && hasHobbsEnd) {
+        const hStart = Number(hobbsStartRaw);
+        const hEnd = Number(hobbsEndRaw);
+        if (hEnd < hStart) {
+          showToast('Hobbs eindstand kan niet lager zijn dan Hobbs beginstand.', 'error');
+          return;
+        }
+        totalMins = Math.round((hEnd - hStart) * 60);
+        arrUTC = addMinutesToHHMM(depUTC, totalMins);
+        if (arrUTCInput) arrUTCInput.value = arrUTC;
+      } else if (depUTC && arrUTC) {
+        const diff = diffHHMMMinutes(depUTC, arrUTC);
+        if (diff !== null) totalMins = diff;
+      }
+
+      if (totalMins <= 0) {
+        showToast('Vul een geldige Hobbs begin- en eindstand (of UTC aankomsttijd) in om de vluchtduur te berekenen.', 'error');
+        return;
+      }
+
+      const duration = minutesToHHMM(totalMins);
+      const newFlight = {
+        id: Date.now(),
+        date,
+        depPlace,
+        depUTC,
+        arrPlace,
+        arrUTC,
+        acType,
+        acReg,
+        duration,
+        picName,
+        landings,
+        picTime: role === 'PIC' ? duration : '',
+        dualTime: role === 'DUAL' ? duration : '',
+        remarks,
+        settled: false
+      };
+
+      flights.push(newFlight);
+      saveFlightsToStorage();
+
+      if (!(acType in aircraftRates)) {
+        aircraftRates[acType] = 3.00;
+        saveRatesToStorage();
+      }
+
+      activeFlight = null;
+      isStartTimeLocked = false;
+      localStorage.removeItem(STORAGE_KEY_ACTIVE);
+      renderActiveFlightBanner();
+      updateStartTimeStatusBadge();
+
+      if (document.getElementById('hobbs-start')) document.getElementById('hobbs-start').value = '';
+      if (document.getElementById('hobbs-end')) document.getElementById('hobbs-end').value = '';
+      if (arrUTCInput) arrUTCInput.value = '';
+      if (document.getElementById('flight-remarks')) document.getElementById('flight-remarks').value = '';
+      updateUTCClockAndStartTime();
+      recalculateFlightDurationPreview();
+
+      renderLogbook();
+      renderInvoiceTab();
+      renderEASATab();
+      switchMainTab('logbook');
+      showToast(`Vlucht ${acReg} (${duration} UTC) opgeslagen in het Vluchtregister.`, 'success');
+    }
+
+    function selectWBAircraft(typeKey) {
+      if (!AIRCRAFT_WB_SPECS[typeKey]) return;
+      selectedWBAircraft = typeKey;
+      const spec = AIRCRAFT_WB_SPECS[typeKey];
+
+      const btnDR = document.getElementById('wb-ac-DR400');
+      const btnSF = document.getElementById('wb-ac-SF25C');
+      if (btnDR && btnSF) {
+        if (typeKey === 'DR400') {
+          btnDR.className = 'p-3.5 rounded-xl border-2 border-[#38bdf8] bg-sky-500/10 text-left transition cursor-pointer';
+          btnSF.className = 'p-3.5 rounded-xl border-2 border-[#334155] bg-[#0b1220] hover:border-slate-500 text-left transition cursor-pointer';
+        } else {
+          btnSF.className = 'p-3.5 rounded-xl border-2 border-[#38bdf8] bg-sky-500/10 text-left transition cursor-pointer';
+          btnDR.className = 'p-3.5 rounded-xl border-2 border-[#334155] bg-[#0b1220] hover:border-slate-500 text-left transition cursor-pointer';
+        }
+      }
+
+      const regEl = document.getElementById('wb-reg');
+      const frontLbl = document.getElementById('wb-lbl-front');
+      const rearWrap = document.getElementById('wb-rear-wrap');
+      const rearInput = document.getElementById('wb-w-rear');
+      const fuelLbl = document.getElementById('wb-lbl-fuel');
+      const fuelInput = document.getElementById('wb-fuel-l');
+      const tripInput = document.getElementById('wb-trip-hours');
+      const burnNorm = document.getElementById('wb-burn-norm');
+      const thArm = document.getElementById('wb-th-arm');
+      const thMom = document.getElementById('wb-th-mom');
+
+      if (regEl) regEl.value = spec.defaultReg;
+      if (frontLbl) frontLbl.textContent = spec.frontLabel;
+      if (rearWrap) rearWrap.classList.toggle('hidden', !spec.hasRearSeat);
+      if (rearInput && !spec.hasRearSeat) rearInput.value = '0';
+      if (fuelLbl) fuelLbl.textContent = `Brandstof (L — max ${spec.maxFuelLiters})`;
+      if (fuelInput) fuelInput.value = typeKey === 'DR400' ? '110' : '40';
+      if (tripInput) tripInput.value = typeKey === 'DR400' ? '1.1' : '1.5';
+      if (burnNorm) burnNorm.textContent = `${spec.burnRateKgPerHour} kg/u (${spec.fuelDensity.toFixed(2)} kg/L)`;
+      if (thArm) thArm.textContent = `Arm (${spec.armUnit})`;
+      if (thMom) thMom.textContent = `Moment (${spec.momUnit})`;
+
+      calculateWB();
+    }
+
+    function evaluateWBPoint(mass, cg, spec, checkMass = true) {
+      const fwdLim = spec.fwdLimitAtMass(mass);
+      const aftLim = spec.cgAft;
+      const cgOk = cg >= fwdLim && cg <= aftLim;
+      const massOk = !checkMass || mass <= spec.mtow;
+      let category = '';
+      if (cgOk && massOk && spec.utilityMaxMass !== null) {
+        const utilMax = spec.utilityMaxMassAtCg(cg);
+        category = (utilMax !== null && mass <= utilMax) ? 'Utility' : 'Normal';
+      }
+      return {
+        ok: cgOk && massOk,
+        cgOk,
+        massOk,
+        fwdLim,
+        aftLim,
+        category
+      };
+    }
+
+    function calculateWB() {
+      const spec = AIRCRAFT_WB_SPECS[selectedWBAircraft];
+      if (!spec) return;
+
+      const reg = (document.getElementById('wb-reg')?.value || spec.defaultReg).trim().toUpperCase();
+      const date = document.getElementById('wb-date')?.value || '';
+      const checkedBy = (document.getElementById('wb-checked-by')?.value || 'Filip Meers').trim();
+      const from = (document.getElementById('wb-from')?.value || '').trim().toUpperCase();
+      const to = (document.getElementById('wb-to')?.value || '').trim().toUpperCase();
+
+      const wPilot = Math.max(0, Number(document.getElementById('wb-w-pilot')?.value) || 0);
+      const wFront = Math.max(0, Number(document.getElementById('wb-w-front')?.value) || 0);
+      const wRear = spec.hasRearSeat ? Math.max(0, Number(document.getElementById('wb-w-rear')?.value) || 0) : 0;
+      const wBag = Math.max(0, Number(document.getElementById('wb-w-bag')?.value) || 0);
+      const fuelLiters = Math.max(0, Number(document.getElementById('wb-fuel-l')?.value) || 0);
+      const tripHours = Math.max(0, Number(document.getElementById('wb-trip-hours')?.value) || 0);
+
+      const totalMins = Math.round(tripHours * 60);
+      const durHHMM = minutesToHHMM(totalMins);
+      const durDisplayEl = document.getElementById('wb-duration-display');
+      if (durDisplayEl) {
+        durDisplayEl.textContent = `${durHHMM} (${tripHours.toFixed(2)} u)`;
+      }
+
+      const mPilot = wPilot * spec.armPilot;
+      const mFront = wFront * spec.armFront;
+      const mRear = wRear * spec.armRear;
+      const mBag = wBag * spec.armBag;
+
+      const trafficMass = wPilot + wFront + wRear + wBag;
+      const trafficMoment = mPilot + mFront + mRear + mBag;
+      const trafficArm = trafficMass > 0 ? trafficMoment / trafficMass : 0;
+
+      const dowMass = spec.dow;
+      const dowMoment = spec.dowMoment;
+      const dowArm = dowMass > 0 ? dowMoment / dowMass : 0;
+
+      const zfwMass = dowMass + trafficMass;
+      const zfwMoment = dowMoment + trafficMoment;
+      const zfwArm = zfwMass > 0 ? zfwMoment / zfwMass : 0;
+
+      const fuelMass = fuelLiters * spec.fuelDensity;
+      const fuelMoment = fuelMass * spec.armFuel;
+
+      const towMass = zfwMass + fuelMass;
+      const towMoment = zfwMoment + fuelMoment;
+      const towArm = towMass > 0 ? towMoment / towMass : 0;
+
+      const tripFuelMass = tripHours * spec.burnRateKgPerHour;
+      const tripFuelMoment = tripFuelMass * spec.armFuel;
+
+      const lwMass = towMass - tripFuelMass;
+      const lwMoment = towMoment - tripFuelMoment;
+      const lwArm = lwMass > 0 ? lwMoment / lwMass : 0;
+
+      const towEval = evaluateWBPoint(towMass, towArm, spec, true);
+      const lwEval = evaluateWBPoint(lwMass, lwArm, spec, true);
+
+      const warnings = [];
+      if (fuelLiters > spec.maxFuelLiters) {
+        warnings.push(`Brandstof (${fuelLiters} L) overschrijdt de maximumcapaciteit van ${spec.maxFuelLiters} L.`);
+      }
+      if (spec.maxTraffic !== null && trafficMass > spec.maxTraffic) {
+        warnings.push(`Verkeerslast (${trafficMass.toFixed(1)} kg) overschrijdt het maximum van ${spec.maxTraffic} kg.`);
+      }
+      if (!towEval.massOk) {
+        warnings.push(`Startmassa TOW (${towMass.toFixed(1)} kg) overschrijdt MTOW (${spec.mtow} kg).`);
+      }
+      if (!lwEval.massOk) {
+        warnings.push(`Landingsmassa LW (${lwMass.toFixed(1)} kg) overschrijdt MLW (${spec.mlw} kg).`);
+      }
+      if (tripFuelMass > fuelMass) {
+        warnings.push(`Verbruikte brandstof (${tripFuelMass.toFixed(1)} kg) is hoger dan de startbrandstof (${fuelMass.toFixed(1)} kg).`);
+      }
+      if (!towEval.cgOk) {
+        warnings.push(`Zwaartepunt bij start (TOW CG ${towArm.toFixed(spec.armDecimals)} ${spec.armUnit}) ligt buiten de enveloppe (${towEval.fwdLim.toFixed(spec.armDecimals)} – ${towEval.aftLim.toFixed(spec.armDecimals)} ${spec.armUnit}).`);
+      }
+      if (!lwEval.cgOk) {
+        warnings.push(`Zwaartepunt bij landing (LW CG ${lwArm.toFixed(spec.armDecimals)} ${spec.armUnit}) ligt buiten de enveloppe (${lwEval.fwdLim.toFixed(spec.armDecimals)} – ${lwEval.aftLim.toFixed(spec.armDecimals)} ${spec.armUnit}).`);
+      }
+
+      const badgeEl = document.getElementById('wb-status-badge');
+      const catPillEl = document.getElementById('wb-category-pill');
+      const warnEl = document.getElementById('wb-warnings');
+
+      if (badgeEl) {
+        if (warnings.length === 0) {
+          badgeEl.textContent = `BINNEN LIMIETEN${towEval.category ? ' (' + towEval.category.toUpperCase() + ')' : ''}`;
+          badgeEl.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        } else {
+          badgeEl.textContent = 'LIMIET OVERSCHREDEN';
+          badgeEl.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        }
+      }
+
+      if (catPillEl) {
+        if (spec.id === 'DR400') {
+          catPillEl.classList.remove('hidden');
+          catPillEl.textContent = towEval.ok ? `${towEval.category.toUpperCase()} CATEGORY` : 'BUITEN LIMIET';
+          catPillEl.className = towEval.ok
+            ? (towEval.category === 'Utility'
+              ? 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+              : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-500/20 text-[#38bdf8] border border-sky-400/40')
+            : 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        } else {
+          catPillEl.classList.add('hidden');
+        }
+      }
+
+      if (warnEl) {
+        warnEl.innerHTML = warnings.map((w) => `
+          <div class="rounded-xl bg-rose-500/15 border border-rose-500/40 px-3.5 py-2 text-xs font-semibold text-rose-200">
+            ⚠ ${escapeHtml(w)}
+          </div>
+        `).join('');
+      }
+
+      const fmtArm = (val) => val.toFixed(spec.armDecimals);
+      const fmtMom = (val) => spec.momUnit === 'mmkg' ? Math.round(val).toLocaleString('nl-BE') : val.toFixed(2);
+
+      const rows = [
+        { label: 'Piloot', mass: wPilot, arm: spec.armPilot, mom: mPilot, cls: '' },
+        { label: spec.hasRearSeat ? 'Voorpassagier' : 'Passagier / Instructeur', mass: wFront, arm: spec.armFront, mom: mFront, cls: '' },
+        ...(spec.hasRearSeat ? [{ label: 'Achterbank', mass: wRear, arm: spec.armRear, mom: mRear, cls: '' }] : []),
+        { label: 'Bagage', mass: wBag, arm: spec.armBag, mom: mBag, cls: '' },
+        { label: 'Totale verkeerslast (Traffic Load)', mass: trafficMass, arm: trafficArm, mom: trafficMoment, cls: 'bg-[#1e293b]/80 font-bold text-[#f8fafc]' },
+        { label: 'Dry Operating Weight (DOW)', mass: dowMass, arm: dowArm, mom: dowMoment, cls: '' },
+        { label: 'Zero Fuel Weight (ZFW)', mass: zfwMass, arm: zfwArm, mom: zfwMoment, cls: 'bg-[#1e293b]/80 font-bold text-[#f8fafc]' },
+        { label: `Brandstof start (${fuelLiters} L)`, mass: fuelMass, arm: spec.armFuel, mom: fuelMoment, cls: '' },
+        { label: 'Take-Off Weight (TOW)', mass: towMass, arm: towArm, mom: towMoment, cls: 'bg-sky-500/15 font-bold text-[#38bdf8]' },
+        { label: `Reisbrandstof (${durHHMM} / ${tripHours.toFixed(1)} u)`, mass: -tripFuelMass, arm: spec.armFuel, mom: -tripFuelMoment, cls: 'text-[#94a3b8]' },
+        { label: 'Landing Weight (LW)', mass: lwMass, arm: lwArm, mom: lwMoment, cls: 'bg-emerald-500/15 font-bold text-emerald-300' }
+      ];
+
+      const tbodyEl = document.getElementById('wb-table-body');
+      if (tbodyEl) {
+        tbodyEl.innerHTML = rows.map((r) => `
+          <tr class="${r.cls}">
+            <td class="py-2 px-3">${escapeHtml(r.label)}</td>
+            <td class="py-2 px-3 text-right font-mono">${r.mass.toFixed(1)}</td>
+            <td class="py-2 px-3 text-right font-mono">${fmtArm(r.arm)}</td>
+            <td class="py-2 px-3 text-right font-mono">${fmtMom(r.mom)}</td>
+          </tr>
+        `).join('');
+      }
+
+      latestWBResult = {
+        typeKey: selectedWBAircraft,
+        spec,
+        reg,
+        date,
+        checkedBy,
+        from,
+        to,
+        wPilot,
+        wFront,
+        wRear,
+        wBag,
+        fuelLiters,
+        fuelMass,
+        tripHours,
+        durHHMM,
+        tripFuelMass,
+        trafficMass,
+        trafficArm,
+        trafficMoment,
+        dowMass,
+        dowArm,
+        dowMoment,
+        zfwMass,
+        zfwArm,
+        zfwMoment,
+        towMass,
+        towArm,
+        towMoment,
+        lwMass,
+        lwArm,
+        lwMoment,
+        towEval,
+        lwEval,
+        warnings,
+        rows,
+        fmtArm,
+        fmtMom
+      };
+
+      const svgMarkup = buildCGEnvelopeSVG(latestWBResult);
+      const container = document.getElementById('wb-cg-chart');
+      if (container) container.innerHTML = svgMarkup;
+
+      const summaryEl = document.getElementById('wb-cg-summary');
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <div class="flex justify-between"><span>ZFW:</span><span class="font-mono font-semibold text-teal-300">${zfwMass.toFixed(1)} kg @ ${fmtArm(zfwArm)} ${spec.armUnit}</span></div>
+          <div class="flex justify-between"><span>TOW:</span><span class="font-mono font-semibold ${towEval.ok ? 'text-[#38bdf8]' : 'text-rose-400'}">${towMass.toFixed(1)} kg @ ${fmtArm(towArm)} ${spec.armUnit}${towEval.category ? ' (' + towEval.category + ')' : ''}</span></div>
+          <div class="flex justify-between"><span>LW:</span><span class="font-mono font-semibold ${lwEval.ok ? 'text-amber-300' : 'text-rose-400'}">${lwMass.toFixed(1)} kg @ ${fmtArm(lwArm)} ${spec.armUnit}</span></div>
+        `;
+      }
+    }
+
+    function buildCGEnvelopeSVG(res) {
+      const { spec, dowArm, dowMass, zfwArm, zfwMass, towArm, towMass, lwArm, lwMass, towEval } = res;
+      const W = 720;
+      const H = 450;
+      const padL = 64;
+      const padR = 24;
+      const padT = 36;
+      const padB = 52;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const xScale = (cg) => padL + ((cg - spec.cgAxisMin) / (spec.cgAxisMax - spec.cgAxisMin)) * plotW;
+      const yScale = (m) => padT + plotH - ((m - spec.massAxisMin) / (spec.massAxisMax - spec.massAxisMin)) * plotH;
+
+      let gridHtml = '';
+      for (let x = spec.cgAxisMin; x <= spec.cgAxisMax + 1e-6; x += spec.cgTickStep) {
+        const px = xScale(x);
+        const lbl = spec.id === 'DR400' ? x.toFixed(0) : x.toFixed(2);
+        gridHtml += `<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${padT + plotH}" stroke="#e2e8f0" stroke-width="1"/>`;
+        gridHtml += `<text x="${px.toFixed(1)}" y="${padT + plotH + 16}" text-anchor="middle" font-size="10.5" fill="#334155">${lbl}</text>`;
+      }
+      for (let y = spec.massAxisMin; y <= spec.massAxisMax + 1e-6; y += spec.massTickStep) {
+        const py = yScale(y);
+        gridHtml += `<line x1="${padL}" y1="${py.toFixed(1)}" x2="${padL + plotW}" y2="${py.toFixed(1)}" stroke="#e2e8f0" stroke-width="1"/>`;
+        gridHtml += `<text x="${padL - 8}" y="${(py + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#334155">${y.toFixed(0)}</text>`;
+      }
+
+      let envHtml = '';
+      if (spec.id === 'DR400') {
+        const normalPts = [
+          [205, spec.massAxisMin],
+          [205, 750],
+          [428, 1000],
+          [564, 1000],
+          [564, spec.massAxisMin]
+        ].map(([cx, cy]) => `${xScale(cx).toFixed(1)},${yScale(cy).toFixed(1)}`).join(' ');
+
+        const utilPts = [
+          [205, spec.massAxisMin],
+          [205, 750],
+          [428, 910],
+          [564, 910],
+          [564, spec.massAxisMin]
+        ].map(([cx, cy]) => `${xScale(cx).toFixed(1)},${yScale(cy).toFixed(1)}`).join(' ');
+
+        envHtml = `
+          <polygon points="${normalPts}" fill="#dbeafe" fill-opacity="0.78" stroke="#1d4ed8" stroke-width="2"/>
+          <polygon points="${utilPts}" fill="#dcfce7" fill-opacity="0.72" stroke="#15803d" stroke-width="1.8" stroke-dasharray="5,3"/>
+          <text x="${xScale(496).toFixed(1)}" y="${yScale(955).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1e40af">NORMAL CATEGORY</text>
+          <text x="${xScale(496).toFixed(1)}" y="${yScale(810).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#166534">UTILITY CATEGORY</text>
+          <text x="${xScale(428).toFixed(1)}" y="${padT - 6}" text-anchor="middle" font-size="10" font-weight="600" fill="#1d4ed8">428 mm @ 1000 kg</text>
+          <text x="${xScale(564).toFixed(1)}" y="${padT - 6}" text-anchor="middle" font-size="10" font-weight="600" fill="#1d4ed8">Aft 564 mm</text>
+        `;
+      } else {
+        const envX = xScale(2.143);
+        const envW = xScale(spec.cgAft) - envX;
+        const envYTop = yScale(spec.mtow);
+        const envH = yScale(spec.massAxisMin) - envYTop;
+        envHtml = `
+          <rect x="${envX.toFixed(1)}" y="${envYTop.toFixed(1)}" width="${envW.toFixed(1)}" height="${envH.toFixed(1)}" fill="#dbeafe" fill-opacity="0.78" stroke="#1d4ed8" stroke-width="2"/>
+          <line x1="${padL}" y1="${envYTop.toFixed(1)}" x2="${padL + plotW}" y2="${envYTop.toFixed(1)}" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="5,4"/>
+          <text x="${padL + plotW - 6}" y="${(envYTop - 5).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="700" fill="#b91c1c">Max massa: ${spec.mtow} kg</text>
+          <text x="${envX.toFixed(1)}" y="${padT - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">Fwd 2,143 m</text>
+          <text x="${(envX + envW).toFixed(1)}" y="${padT - 6}" text-anchor="middle" font-size="10" font-weight="700" fill="#1d4ed8">Aft 2,334 m</text>
+        `;
+      }
+
+      const zfwPt = { x: xScale(zfwArm), y: yScale(zfwMass) };
+      const towPt = { x: xScale(towArm), y: yScale(towMass) };
+      const lwPt  = { x: xScale(lwArm),  y: yScale(lwMass) };
+      const dowPt = { x: xScale(dowArm), y: yScale(dowMass) };
+      const dowVisible = dowMass >= spec.massAxisMin;
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto bg-white rounded-lg border border-slate-300">
+          <text x="${W / 2}" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">
+            ${escapeHtml(spec.name)} (${escapeHtml(res.reg)}) — CG Envelop (${spec.armUnit} vs. kg)
+          </text>
+          <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#f8fafc" stroke="#64748b" stroke-width="1"/>
+          ${gridHtml}
+          ${envHtml}
+
+          <polyline points="${zfwPt.x.toFixed(1)},${zfwPt.y.toFixed(1)} ${towPt.x.toFixed(1)},${towPt.y.toFixed(1)} ${lwPt.x.toFixed(1)},${lwPt.y.toFixed(1)}" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+
+          ${dowVisible ? `
+            <rect x="${(dowPt.x - 4).toFixed(1)}" y="${(dowPt.y - 4).toFixed(1)}" width="8" height="8" fill="#475569"/>
+            <text x="${(dowPt.x + 8).toFixed(1)}" y="${(dowPt.y + 4).toFixed(1)}" font-size="10.5" font-weight="600" fill="#334155">
+              DOW (${dowMass.toFixed(1)} kg @ ${dowArm.toFixed(spec.armDecimals)})
+            </text>
+          ` : ''}
+
+          <circle cx="${zfwPt.x.toFixed(1)}" cy="${zfwPt.y.toFixed(1)}" r="4.5" fill="#0f766e" stroke="#ffffff" stroke-width="1"/>
+          <text x="${(zfwPt.x - 6).toFixed(1)}" y="${(zfwPt.y + 15).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="700" fill="#0f766e">
+            ZFW (${zfwMass.toFixed(1)} kg @ ${zfwArm.toFixed(spec.armDecimals)})
+          </text>
+
+          <polygon points="${towPt.x.toFixed(1)},${(towPt.y - 5.5).toFixed(1)} ${(towPt.x - 5.5).toFixed(1)},${(towPt.y + 4.5).toFixed(1)} ${(towPt.x + 5.5).toFixed(1)},${(towPt.y + 4.5).toFixed(1)}" fill="${towEval.ok ? '#15803d' : '#dc2626'}" stroke="#ffffff" stroke-width="1"/>
+          <text x="${(towPt.x + 8).toFixed(1)}" y="${(towPt.y - 4).toFixed(1)}" font-size="10.5" font-weight="700" fill="${towEval.ok ? '#15803d' : '#dc2626'}">
+            TOW (${towMass.toFixed(1)} kg @ ${towArm.toFixed(spec.armDecimals)})
+          </text>
+
+          <polygon points="${lwPt.x.toFixed(1)},${(lwPt.y - 5).toFixed(1)} ${(lwPt.x + 5).toFixed(1)},${lwPt.y.toFixed(1)} ${lwPt.x.toFixed(1)},${(lwPt.y + 5).toFixed(1)} ${(lwPt.x - 5).toFixed(1)},${lwPt.y.toFixed(1)}" fill="#d97706" stroke="#ffffff" stroke-width="1"/>
+          <text x="${(lwPt.x + 8).toFixed(1)}" y="${(lwPt.y + 13).toFixed(1)}" font-size="10.5" font-weight="700" fill="#b45309">
+            LW (${lwMass.toFixed(1)} kg @ ${lwArm.toFixed(spec.armDecimals)})
+          </text>
+
+          <text x="${padL + plotW / 2}" y="${H - 12}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">
+            Zwaartepunt / CG achter Datum (${spec.armUnit})
+          </text>
+          <text x="18" y="${padT + plotH / 2}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a" transform="rotate(-90 18 ${padT + plotH / 2})">
+            Massa (kg)
+          </text>
+        </svg>
+      `;
+    }
+
+    function transferWBToFlightTab() {
+      if (!latestWBResult) calculateWB();
+      const res = latestWBResult;
+      if (!res) return;
+
+      if (res.date && document.getElementById('flight-date')) document.getElementById('flight-date').value = res.date;
+      if (document.getElementById('flight-ac-type')) document.getElementById('flight-ac-type').value = res.typeKey;
+      if (document.getElementById('flight-reg')) document.getElementById('flight-reg').value = res.reg;
+      if (document.getElementById('flight-dep-place')) document.getElementById('flight-dep-place').value = res.from;
+      if (document.getElementById('flight-arr-place')) document.getElementById('flight-arr-place').value = res.to;
+      if (document.getElementById('flight-pic-name')) document.getElementById('flight-pic-name').value = res.checkedBy;
+
+      switchMainTab('flight');
+      showToast(`Gegevens van ${res.reg} (${res.from || '—'} → ${res.to || '—'}) overgezet naar Vlucht & Hobbs.`, 'success');
+    }
+
+    function buildLoadsheetPdfFilename(res) {
+      const euDate = formatDisplayDate(res.date) || formatDisplayDate(new Date().toISOString().slice(0, 10));
+      const cleanPart = (val, fallback) =>
+        String(val || fallback)
+          .trim()
+          .toUpperCase()
+          .replace(/[\/\\:*?"<>|]/g, '-');
+
+      const reg = cleanPart(res.reg, 'REG');
+      const from = cleanPart(res.from, 'DEP');
+      const to = cleanPart(res.to, 'ARR');
+
+      const counterKey = 'flightdeck_wb_pdf_counters_v1';
+      const dayRegKey = `${euDate}_${reg}`;
+      let counters = {};
+      try {
+        counters = JSON.parse(localStorage.getItem(counterKey) || '{}');
+      } catch (e) {
+        counters = {};
+      }
+
+      const seq = (Number(counters[dayRegKey]) || 0) + 1;
+      counters[dayRegKey] = seq;
+
+      const keys = Object.keys(counters);
+      if (keys.length > 30) {
+        delete counters[keys[0]];
+      }
+      try {
+        localStorage.setItem(counterKey, JSON.stringify(counters));
+      } catch (e) {}
+
+      const baseName = `${euDate} - ${reg} - ${from} - ${to}`;
+      return seq > 1 ? `${baseName} - ${String(seq).padStart(2, '0')}` : baseName;
+    }
+
+    function printA4Loadsheet() {
+      if (!latestWBResult) calculateWB();
+      const res = latestWBResult;
+      const printArea = document.getElementById('print-loadsheet-area');
+      if (!res || !printArea) return;
+
+      const statusText = res.warnings.length === 0
+        ? `WITHIN LIMITS${res.towEval.category ? ' (' + res.towEval.category.toUpperCase() + ')' : ''}`
+        : 'OUT OF LIMITS / LIMIET OVERSCHREDEN';
+      const pdfName = buildLoadsheetPdfFilename(res);
+      const printSvg = buildCGEnvelopeSVG(res);
+
+      printArea.innerHTML = `
+        <div class="border-b-2 border-slate-900 pb-4 mb-5 flex items-start justify-between">
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight">MASS &amp; BALANCE LOADSHEET</h1>
+            <p class="text-sm text-slate-600 mt-0.5">${escapeHtml(res.spec.name)} &bull; Registratie: <strong>${escapeHtml(res.reg)}</strong></p>
+          </div>
+          <div class="text-right">
+            <div class="text-xs font-bold uppercase px-3 py-1 rounded border border-slate-900">${escapeHtml(statusText)}</div>
+            <div class="text-xs text-slate-500 mt-1">Datum: ${escapeHtml(formatDisplayDate(res.date) || '-')}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-4 gap-3 bg-slate-50 border border-slate-200 rounded-lg p-3 mb-5 text-xs">
+          <div><span class="text-slate-500 block uppercase font-semibold">Vertrek (From)</span><strong>${escapeHtml(res.from || '-')}</strong></div>
+          <div><span class="text-slate-500 block uppercase font-semibold">Aankomst (To)</span><strong>${escapeHtml(res.to || '-')}</strong></div>
+          <div><span class="text-slate-500 block uppercase font-semibold">Geplande duur</span><strong>${escapeHtml(res.durHHMM)} (${res.tripHours.toFixed(2)} u)</strong></div>
+          <div><span class="text-slate-500 block uppercase font-semibold">Gecontroleerd door</span><strong>${escapeHtml(res.checkedBy || '-')}</strong></div>
+        </div>
+
+        <table class="w-full text-xs border-collapse border border-slate-300 mb-5 tabular-nums">
+          <thead class="bg-slate-100">
+            <tr>
+              <th class="border border-slate-300 py-2 px-2.5 text-left">Beladingspost</th>
+              <th class="border border-slate-300 py-2 px-2.5 text-right">Massa (kg)</th>
+              <th class="border border-slate-300 py-2 px-2.5 text-right">Arm (${res.spec.armUnit})</th>
+              <th class="border border-slate-300 py-2 px-2.5 text-right">Moment (${res.spec.momUnit})</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${res.rows.map((r) => `
+              <tr>
+                <td class="border border-slate-300 py-1.5 px-2.5">${escapeHtml(r.label)}</td>
+                <td class="border border-slate-300 py-1.5 px-2.5 text-right font-mono">${r.mass.toFixed(1)}</td>
+                <td class="border border-slate-300 py-1.5 px-2.5 text-right font-mono">${res.fmtArm(r.arm)}</td>
+                <td class="border border-slate-300 py-1.5 px-2.5 text-right font-mono">${res.fmtMom(r.mom)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+
+        <div class="grid grid-cols-3 gap-4 text-xs border border-slate-200 rounded-lg p-3 mb-5">
+          <div><strong>ZFW:</strong> ${res.zfwMass.toFixed(1)} kg (${res.fmtArm(res.zfwArm)} ${res.spec.armUnit})</div>
+          <div><strong>TOW:</strong> ${res.towMass.toFixed(1)} kg (${res.fmtArm(res.towArm)} ${res.spec.armUnit})</div>
+          <div><strong>LW:</strong> ${res.lwMass.toFixed(1)} kg (${res.fmtArm(res.lwArm)} ${res.spec.armUnit})</div>
+        </div>
+
+        <div class="mt-2">
+          ${printSvg}
+        </div>
+      `;
+
+      const originalTitle = document.title;
+      document.title = pdfName;
+
+      printArea.classList.remove('hidden');
+      window.print();
+      setTimeout(() => {
+        printArea.classList.add('hidden');
+        document.title = originalTitle;
+      }, 600);
+    }
+
+    function loadFlightsFromStorage() {
+      try {
+        localStorage.removeItem('flightdeck_nl_flights_v1');
+        localStorage.removeItem('flightdeck_nl_flights_v2');
+        localStorage.removeItem('flightdeck_nl_flights_v3');
+        localStorage.removeItem('flightdeck_nl_flights_v4');
+        const raw = localStorage.getItem(STORAGE_KEY_FLIGHTS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            flights = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      flights = DEFAULT_FLIGHTS.map((f) => ({ ...f }));
+      saveFlightsToStorage();
+    }
+
+    function saveFlightsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_FLIGHTS, JSON.stringify(flights));
+        markLocalChangeAndPush();
+      } catch (e) {
+        showToast('Kon vluchtregister niet lokaal opslaan.', 'error');
+      }
+    }
+
+    function formatDisplayDate(isoDate) {
+      if (!isoDate || typeof isoDate !== 'string') return '';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+
+    function parseAnyDateToISO(rawDate) {
+      if (!rawDate) return '';
+      const trimmed = String(rawDate).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+      const dmy = trimmed.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (dmy) {
+        const dd = dmy[1].padStart(2, '0');
+        const mm = dmy[2].padStart(2, '0');
+        return `${dmy[3]}-${mm}-${dd}`;
+      }
+      return trimmed;
+    }
+
+    function normalizeHHMM(rawTime) {
+      if (!rawTime) return '';
+      const trimmed = String(rawTime).trim();
+      const match = trimmed.match(/^(\d{1,2}):(\d{2})$/);
+      if (!match) return trimmed;
+      return `${match[1].padStart(2, '0')}:${match[2]}`;
+    }
+
+    function renderLogbook() {
+      const tbody = document.getElementById('logbook-tbody');
+      const selector = document.getElementById('logbook-action-select');
+      const countBadge = document.getElementById('logbook-count-badge');
+
+      let totalMins = 0;
+      let picMins = 0;
+      let dualMins = 0;
+      let totalLandings = 0;
+      let settledCount = 0;
+
+      flights.forEach((f) => {
+        totalMins += hhmmToMinutes(f.duration);
+        picMins += hhmmToMinutes(f.picTime);
+        dualMins += hhmmToMinutes(f.dualTime);
+        totalLandings += Number(f.landings) || 0;
+        if (f.settled) settledCount += 1;
+      });
+
+      if (document.getElementById('stat-total-time')) document.getElementById('stat-total-time').textContent = minutesToHHMM(totalMins);
+      if (document.getElementById('stat-pic-time')) document.getElementById('stat-pic-time').textContent = minutesToHHMM(picMins);
+      if (document.getElementById('stat-dual-time')) document.getElementById('stat-dual-time').textContent = minutesToHHMM(dualMins);
+      if (document.getElementById('stat-total-landings')) document.getElementById('stat-total-landings').textContent = String(totalLandings);
+      if (document.getElementById('stat-settled-count')) document.getElementById('stat-settled-count').textContent = `${settledCount} / ${flights.length}`;
+      if (countBadge) countBadge.textContent = String(flights.length);
+
+      const previousSelection = selector ? selector.value : '';
+      const sortedFlights = [...flights].reverse();
+
+      if (selector) {
+        selector.innerHTML = `<option value="">Kies vlucht...</option>` + sortedFlights.map((f) => {
+          const route = `${f.depPlace || '-'}→${f.arrPlace || '-'}`;
+          return `<option value="${f.id}">${escapeHtml(formatDisplayDate(f.date))} • ${escapeHtml(f.acReg || f.acType)} • ${escapeHtml(route)} (${escapeHtml(f.duration)})</option>`;
+        }).join('');
+        if (previousSelection && flights.some((f) => String(f.id) === previousSelection)) {
+          selector.value = previousSelection;
+        }
+      }
+
+      if (!tbody) return;
+      if (sortedFlights.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="10" class="py-8 px-4 text-center text-[#94a3b8]">
+              Nog geen vluchten in het vluchtregister. Ga naar <strong class="text-[#f8fafc]">2. Vlucht &amp; Hobbs</strong> om een vlucht op te slaan.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = sortedFlights.map((f) => {
+        const depLabel = `${f.depPlace ? f.depPlace + ' ' : ''}${f.depUTC || ''}`.trim() || '-';
+        const arrLabel = `${f.arrPlace ? f.arrPlace + ' ' : ''}${f.arrUTC || ''}`.trim() || '-';
+        const acLabel = `${f.acType || ''}${f.acType && f.acReg ? ' ' : ''}${f.acReg || ''}`.trim() || '-';
+        const rowClass = f.settled ? 'bg-emerald-500/10' : 'hover:bg-[#1e293b]/70';
+
+        return `
+          <tr onclick="selectFlightInDropdown(${f.id})" class="${rowClass} transition cursor-pointer">
+            <td class="py-2.5 px-3 font-medium text-[#f8fafc]">${escapeHtml(formatDisplayDate(f.date))}</td>
+            <td class="py-2.5 px-3 font-mono text-xs text-slate-300">${escapeHtml(depLabel)}</td>
+            <td class="py-2.5 px-3 font-mono text-xs text-slate-300">${escapeHtml(arrLabel)}</td>
+            <td class="py-2.5 px-3 font-mono text-xs font-semibold text-[#f8fafc]">${escapeHtml(acLabel)}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-[#f8fafc]">${escapeHtml(f.duration || '00:00')}</td>
+            <td class="py-2.5 px-3 text-slate-300">${escapeHtml(f.picName || '-')}</td>
+            <td class="py-2.5 px-3 text-center font-mono text-slate-200">${Number(f.landings) || 0}</td>
+            <td class="py-2.5 px-3 font-mono text-[#38bdf8]">${escapeHtml(f.picTime || '')}</td>
+            <td class="py-2.5 px-3 font-mono text-emerald-400">${escapeHtml(f.dualTime || '')}</td>
+            <td class="py-2.5 px-3 text-center" onclick="event.stopPropagation()">
+              <input
+                type="checkbox"
+                aria-label="Markeer vlucht als afgerekend"
+                ${f.settled ? 'checked' : ''}
+                onchange="toggleFlightSettled(${f.id}, this.checked)"
+                class="w-4 h-4 rounded border-[#334155] bg-[#0b1220] text-emerald-500 focus:ring-emerald-400 cursor-pointer"
+              >
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function selectFlightInDropdown(id) {
+      const selector = document.getElementById('logbook-action-select');
+      if (selector) selector.value = String(id);
+    }
+
+    function toggleFlightSettled(id, isSettled) {
+      const target = flights.find((f) => f.id === id);
+      if (!target) return;
+      target.settled = Boolean(isSettled);
+      saveFlightsToStorage();
+      renderLogbook();
+      renderInvoiceTab();
+    }
+
+    function editSelectedLogbookFlight() {
+      const selector = document.getElementById('logbook-action-select');
+      const selectedId = Number(selector?.value);
+      if (!selectedId) {
+        showToast('Kies eerst een vlucht in de keuzelijst om te bewerken.', 'info');
+        return;
+      }
+      openEditModal(selectedId);
+    }
+
+    function deleteSelectedLogbookFlight() {
+      const selector = document.getElementById('logbook-action-select');
+      const selectedId = Number(selector?.value);
+      if (!selectedId) {
+        showToast('Kies eerst een vlucht in de keuzelijst om te verwijderen.', 'info');
+        return;
+      }
+      flights = flights.filter((f) => f.id !== selectedId);
+      saveFlightsToStorage();
+      renderLogbook();
+      renderInvoiceTab();
+      renderEASATab();
+      showToast('Vlucht verwijderd uit het vluchtregister.', 'info');
+    }
+
+    function openEditModal(id) {
+      const flight = flights.find((f) => f.id === id);
+      if (!flight) return;
+
+      document.getElementById('edit-id').value = String(flight.id);
+      document.getElementById('edit-date').value = flight.date || '';
+      document.getElementById('edit-ac-type').value = flight.acType || '';
+      document.getElementById('edit-ac-reg').value = flight.acReg || '';
+      document.getElementById('edit-dep-place').value = flight.depPlace || '';
+      document.getElementById('edit-dep-utc').value = normalizeHHMM(flight.depUTC);
+      document.getElementById('edit-arr-place').value = flight.arrPlace || '';
+      document.getElementById('edit-arr-utc').value = normalizeHHMM(flight.arrUTC);
+      document.getElementById('edit-duration').value = flight.duration || '00:00';
+      document.getElementById('edit-pic-time').value = flight.picTime || '';
+      document.getElementById('edit-dual-time').value = flight.dualTime || '';
+      document.getElementById('edit-landings').value = String(flight.landings || 1);
+      document.getElementById('edit-pic-name').value = flight.picName || '';
+      document.getElementById('edit-remarks').value = flight.remarks || '';
+      document.getElementById('edit-settled').checked = Boolean(flight.settled);
+
+      const modal = document.getElementById('edit-flight-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById('edit-flight-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function recalculateEditDuration() {
+      const depUTC = document.getElementById('edit-dep-utc')?.value || '';
+      const arrUTC = document.getElementById('edit-arr-utc')?.value || '';
+      const diff = diffHHMMMinutes(depUTC, arrUTC);
+      if (diff !== null && diff > 0) {
+        const durInput = document.getElementById('edit-duration');
+        if (durInput) durInput.value = minutesToHHMM(diff);
+      }
+    }
+
+    function saveEditedFlight() {
+      const id = Number(document.getElementById('edit-id')?.value);
+      const target = flights.find((f) => f.id === id);
+      if (!target) return;
+
+      const updatedType = (document.getElementById('edit-ac-type')?.value || '').trim().toUpperCase();
+      target.date = document.getElementById('edit-date')?.value || target.date;
+      target.acType = updatedType;
+      target.acReg = (document.getElementById('edit-ac-reg')?.value || '').trim().toUpperCase();
+      target.depPlace = (document.getElementById('edit-dep-place')?.value || '').trim().toUpperCase();
+      target.depUTC = normalizeHHMM(document.getElementById('edit-dep-utc')?.value || '');
+      target.arrPlace = (document.getElementById('edit-arr-place')?.value || '').trim().toUpperCase();
+      target.arrUTC = normalizeHHMM(document.getElementById('edit-arr-utc')?.value || '');
+      target.duration = (document.getElementById('edit-duration')?.value || '00:00').trim();
+      target.picTime = (document.getElementById('edit-pic-time')?.value || '').trim();
+      target.dualTime = (document.getElementById('edit-dual-time')?.value || '').trim();
+      target.landings = Math.max(1, Number(document.getElementById('edit-landings')?.value) || 1);
+      target.picName = (document.getElementById('edit-pic-name')?.value || '').trim();
+      target.remarks = (document.getElementById('edit-remarks')?.value || '').trim();
+      target.settled = Boolean(document.getElementById('edit-settled')?.checked);
+
+      if (updatedType && !(updatedType in aircraftRates)) {
+        aircraftRates[updatedType] = 3.00;
+        saveRatesToStorage();
+      }
+
+      saveFlightsToStorage();
+      renderLogbook();
+      renderInvoiceTab();
+      renderEASATab();
+      closeEditModal();
+      showToast('Vlucht bijgewerkt in het Vluchtregister.', 'success');
+    }
+
+    function exportFlightsJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        flights,
+        aircraftRates,
+        easaSettings
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      triggerDownload(blob, `vluchtregister-ppl-${new Date().toISOString().split('T')[0]}.json`);
+      showToast('JSON back-up gedownload.', 'success');
+    }
+
+    function exportFlightsCSV() {
+      const headers = ['Datum', 'Vertrekplaats', 'Vertrek UTC', 'Aankomstplaats', 'Aankomst UTC', 'Type', 'Registratie', 'Totale tijd', 'NAAM(EN) PIC', 'Landingen', 'PIC', 'DUAL', 'Opmerkingen', 'Afgerekend'];
+      const rows = flights.map((f) => [
+        f.date || '',
+        f.depPlace || '',
+        f.depUTC || '',
+        f.arrPlace || '',
+        f.arrUTC || '',
+        f.acType || '',
+        f.acReg || '',
+        f.duration || '00:00',
+        f.picName || '',
+        Number(f.landings) || 0,
+        f.picTime || '',
+        f.dualTime || '',
+        f.remarks || '',
+        f.settled ? 'Ja' : 'Nee'
+      ]);
+      const csvContent = '\uFEFF' + [headers, ...rows]
+        .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';'))
+        .join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      triggerDownload(blob, `vluchtregister-ppl-${new Date().toISOString().split('T')[0]}.csv`);
+      showToast('CSV-bestand geëxporteerd.', 'success');
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function handleImportFile(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const content = String(e.target?.result || '');
+          if (file.name.toLowerCase().endsWith('.json')) {
+            const parsed = JSON.parse(content);
+            if (Array.isArray(parsed)) {
+              flights = parsed;
+            } else if (parsed && Array.isArray(parsed.flights)) {
+              flights = parsed.flights;
+              if (parsed.aircraftRates && typeof parsed.aircraftRates === 'object') {
+                aircraftRates = { ...DEFAULT_AIRCRAFT_RATES, ...parsed.aircraftRates };
+                saveRatesToStorage();
+              }
+              if (parsed.easaSettings && typeof parsed.easaSettings === 'object') {
+                easaSettings = { ...easaSettings, ...parsed.easaSettings };
+                saveEASASettingsToStorage();
+                syncEASAInputsFromState();
+              }
+            } else {
+              throw new Error('Ongeldig JSON-formaat.');
+            }
+            saveFlightsToStorage();
+            renderLogbook();
+            renderInvoiceTab();
+            renderEASATab();
+            showToast(`${flights.length} vluchten hersteld vanuit JSON back-up.`, 'success');
+          } else {
+            const lines = content.split(/\r?\n/).filter((l) => l.trim().length > 0);
+            if (lines.length < 2) throw new Error('CSV-bestand bevat geen rijen.');
+            const sep = lines[0].includes(';') ? ';' : ',';
+            const importedRows = lines.slice(1).map((line, idx) => {
+              const cols = line.split(sep).map((c) => c.replace(/^"|"$/g, '').trim());
+              return {
+                id: Date.now() + idx,
+                date: parseAnyDateToISO(cols[0] || ''),
+                depPlace: (cols[1] || '').toUpperCase(),
+                depUTC: normalizeHHMM(cols[2] || ''),
+                arrPlace: (cols[3] || '').toUpperCase(),
+                arrUTC: normalizeHHMM(cols[4] || ''),
+                acType: (cols[5] || 'DR400').toUpperCase(),
+                acReg: (cols[6] || '').toUpperCase(),
+                duration: normalizeHHMM(cols[7] || '00:00'),
+                picName: cols[8] || '',
+                landings: Number(cols[9]) || 1,
+                picTime: cols[10] ? normalizeHHMM(cols[10]) : '',
+                dualTime: cols[11] ? normalizeHHMM(cols[11]) : '',
+                remarks: cols[12] || '',
+                settled: (cols[13] || '').toLowerCase() === 'ja' || cols[13] === '1' || (cols[13] || '').toLowerCase() === 'true'
+              };
+            });
+            flights = importedRows;
+            saveFlightsToStorage();
+            renderLogbook();
+            renderInvoiceTab();
+            renderEASATab();
+            showToast(`${flights.length} vluchten geïmporteerd vanuit CSV.`, 'success');
+          }
+        } catch (err) {
+          showToast('Fout bij importeren: ' + err.message, 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadRatesFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_RATES);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            aircraftRates = { ...DEFAULT_AIRCRAFT_RATES, ...parsed };
+            return;
+          }
+        }
+      } catch (e) {}
+      aircraftRates = { ...DEFAULT_AIRCRAFT_RATES };
+      saveRatesToStorage();
+    }
+
+    function saveRatesToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_RATES, JSON.stringify(aircraftRates));
+        markLocalChangeAndPush();
+      } catch (e) {}
+    }
+
+    function formatEuro(amount) {
+      const safe = Number(amount) || 0;
+      return '€ ' + safe.toLocaleString('nl-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function addAircraftRate() {
+      const typeInput = document.getElementById('new-rate-type');
+      const priceInput = document.getElementById('new-rate-price');
+      const typeKey = (typeInput?.value || '').trim().toUpperCase();
+      const rateVal = Number(priceInput?.value);
+
+      if (!typeKey) {
+        showToast('Vul een toesteltype in (bijv. PA28 of C172).', 'error');
+        return;
+      }
+      if (Number.isNaN(rateVal) || rateVal < 0) {
+        showToast('Vul een geldige minutenprijs (€/min) in.', 'error');
+        return;
+      }
+
+      aircraftRates[typeKey] = rateVal;
+      saveRatesToStorage();
+
+      if (typeInput) typeInput.value = '';
+      if (priceInput) priceInput.value = '';
+
+      renderInvoiceTab();
+      showToast(`Minutenprijs voor ${typeKey} ingesteld op ${formatEuro(rateVal)}/min.`, 'success');
+    }
+
+    function updateAircraftRate(typeKey, newRateStr) {
+      const normalizedKey = String(typeKey || '').trim().toUpperCase();
+      if (!normalizedKey) return;
+      const val = Math.max(0, Number(newRateStr) || 0);
+      aircraftRates[normalizedKey] = val;
+      saveRatesToStorage();
+      renderInvoiceTab();
+    }
+
+    function removeAircraftRate(typeKey) {
+      const normalizedKey = String(typeKey || '').trim().toUpperCase();
+      if (!normalizedKey || !(normalizedKey in aircraftRates)) return;
+
+      delete aircraftRates[normalizedKey];
+      saveRatesToStorage();
+      renderInvoiceTab();
+      showToast(`Minutenprijs voor ${normalizedKey} verwijderd.`, 'info');
+    }
+
+    function renderInvoiceTab() {
+      const ratesGrid = document.getElementById('aircraft-rates-grid');
+      const tbody = document.getElementById('invoice-tbody');
+      const showPaid = Boolean(document.getElementById('invoice-show-paid')?.checked);
+
+      const allTypes = new Set(Object.keys(aircraftRates));
+      flights.forEach((f) => {
+        const t = (f.acType || 'OVERIG').trim().toUpperCase();
+        if (t && !(t in aircraftRates)) {
+          aircraftRates[t] = 3.00;
+          allTypes.add(t);
+        }
+      });
+      saveRatesToStorage();
+
+      const sortedTypes = Array.from(allTypes).sort();
+
+      if (ratesGrid) {
+        ratesGrid.innerHTML = sortedTypes.map((t) => {
+          const rate = Number(aircraftRates[t]) || 0;
+          return `
+            <div class="p-3.5 rounded-xl border border-[#334155] bg-[#0b1220] flex flex-col justify-between gap-2 min-w-0">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0 truncate">
+                  <span class="font-mono font-extrabold text-sm text-[#f8fafc]">${escapeHtml(t)}</span>
+                  <span class="text-[11px] text-[#94a3b8] font-medium ml-1">per minuut</span>
+                </div>
+                <button
+                  type="button"
+                  onclick="removeAircraftRate('${escapeHtml(t)}')"
+                  aria-label="Verwijder toestel ${escapeHtml(t)}"
+                  title="Verwijder toestel"
+                  class="text-xs font-semibold text-rose-400 hover:text-rose-200 hover:bg-rose-500/20 px-2 py-0.5 rounded-lg transition cursor-pointer shrink-0"
+                >
+                  Verwijder
+                </button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-[#94a3b8] shrink-0">€</span>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value="${rate.toFixed(2)}"
+                  onchange="updateAircraftRate('${escapeHtml(t)}', this.value)"
+                  aria-label="Minutenprijs voor ${escapeHtml(t)}"
+                  class="w-full min-w-0 px-2.5 py-1.5 rounded-lg border border-[#334155] bg-[#1e293b] font-mono font-bold text-[#f8fafc] focus:outline-none focus:ring-2 focus:ring-[#38bdf8]"
+                >
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      let openAmount = 0;
+      let paidAmount = 0;
+      let totalAmount = 0;
+      let openMins = 0;
+      let openCount = 0;
+      let paidCount = 0;
+
+      const enrichedFlights = [...flights].reverse().map((f) => {
+        const t = (f.acType || 'OVERIG').trim().toUpperCase();
+        const mins = hhmmToMinutes(f.duration);
+        const rate = Number(aircraftRates[t]) || 0;
+        const amount = mins * rate;
+
+        totalAmount += amount;
+        if (f.settled) {
+          paidAmount += amount;
+          paidCount += 1;
+        } else {
+          openAmount += amount;
+          openMins += mins;
+          openCount += 1;
+        }
+
+        return {
+          flight: f,
+          typeKey: t,
+          mins,
+          rate,
+          amount
+        };
+      });
+
+      if (document.getElementById('inv-stat-open-amount')) document.getElementById('inv-stat-open-amount').textContent = formatEuro(openAmount);
+      if (document.getElementById('inv-stat-open-count')) document.getElementById('inv-stat-open-count').textContent = `${openCount} onbetaalde vluchten`;
+      if (document.getElementById('inv-stat-open-time')) document.getElementById('inv-stat-open-time').textContent = minutesToHHMM(openMins);
+      if (document.getElementById('inv-stat-open-mins')) document.getElementById('inv-stat-open-mins').textContent = `${openMins.toLocaleString('nl-BE')} minuten openstaand`;
+      if (document.getElementById('inv-stat-paid-amount')) document.getElementById('inv-stat-paid-amount').textContent = formatEuro(paidAmount);
+      if (document.getElementById('inv-stat-paid-count')) document.getElementById('inv-stat-paid-count').textContent = `${paidCount} betaalde vluchten`;
+      if (document.getElementById('inv-stat-total-amount')) document.getElementById('inv-stat-total-amount').textContent = formatEuro(totalAmount);
+
+      const badgeEl = document.getElementById('invoice-open-badge');
+      if (badgeEl) badgeEl.textContent = formatEuro(openAmount);
+
+      if (!tbody) return;
+      const visibleRows = enrichedFlights.filter((item) => showPaid || !item.flight.settled);
+
+      if (visibleRows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-8 px-4 text-center text-emerald-400 font-semibold">
+              Geen openstaande vluchten op de factuur. Alle vluchten zijn betaald!
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = visibleRows.map(({ flight: f, typeKey, mins, rate, amount }) => {
+        const route = `${f.depPlace || '-'}→${f.arrPlace || '-'}`;
+        const times = [f.depUTC, f.arrUTC].filter(Boolean).join('–');
+        const rowBg = f.settled ? 'bg-emerald-500/10 text-[#94a3b8]' : 'hover:bg-[#1e293b]/70';
+
+        return `
+          <tr class="${rowBg}">
+            <td class="py-2.5 px-3 font-medium">${escapeHtml(formatDisplayDate(f.date))}</td>
+            <td class="py-2.5 px-3 font-mono text-xs">${escapeHtml(route)}${times ? ` <span class="text-slate-500">(${escapeHtml(times)})</span>` : ''}</td>
+            <td class="py-2.5 px-3 font-mono text-xs font-bold">${escapeHtml(typeKey)} <span class="font-normal text-[#94a3b8]">${escapeHtml(f.acReg || '')}</span></td>
+            <td class="py-2.5 px-3 text-right font-mono">${escapeHtml(f.duration || '00:00')}</td>
+            <td class="py-2.5 px-3 text-right font-mono">${mins} min</td>
+            <td class="py-2.5 px-3 text-right font-mono">${formatEuro(rate)}</td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold ${f.settled ? 'text-emerald-400' : 'text-[#f8fafc]'}">${formatEuro(amount)}</td>
+            <td class="py-2.5 px-3 text-center">
+              <input
+                type="checkbox"
+                aria-label="Markeer vlucht als betaald"
+                ${f.settled ? 'checked' : ''}
+                onchange="toggleFlightSettled(${f.id}, this.checked)"
+                class="w-4 h-4 rounded border-[#334155] bg-[#0b1220] text-emerald-500 focus:ring-emerald-400 cursor-pointer"
+              >
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function computeEASAExpiryFromTestDate(testDateISO) {
+      if (!testDateISO || !/^\d{4}-\d{2}-\d{2}$/.test(testDateISO)) return '';
+      const [y, m] = testDateISO.split('-').map(Number);
+      const targetYear = y + 2;
+      const lastDay = new Date(Date.UTC(targetYear, m, 0)).getUTCDate();
+      return `${targetYear}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+    }
+
+    function shiftISODate(isoDate, { years = 0, months = 0, days = 0 }) {
+      if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return '';
+      const [y, m, d] = isoDate.split('-').map(Number);
+      const dt = new Date(Date.UTC(y + years, m - 1 + months, d + days));
+      return dt.toISOString().split('T')[0];
+    }
+
+    function daysBetweenISO(startISO, endISO) {
+      if (!startISO || !endISO) return 0;
+      const t1 = Date.parse(startISO + 'T00:00:00Z');
+      const t2 = Date.parse(endISO + 'T00:00:00Z');
+      return Math.round((t2 - t1) / 86400000);
+    }
+
+    function classifyAircraftEASA(acType) {
+      const t = String(acType || '').trim().toUpperCase();
+      if (['SF25C', 'SF25', 'TMG', 'G109', 'HK36', 'RF5', 'RF4'].includes(t)) {
+        return 'TMG';
+      }
+      return 'SEP';
+    }
+
+    function loadEASASettingsFromStorage(todayUTC) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_EASA);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            easaSettings = {
+              ratingScope: parsed.ratingScope || 'SEP_TMG',
+              testDate: parsed.testDate || '2026-10-27',
+              expiryDate: parsed.expiryDate || computeEASAExpiryFromTestDate(parsed.testDate || '2026-10-27'),
+              refDate: parsed.refDate || todayUTC,
+              manualRefresher: Boolean(parsed.manualRefresher),
+              recencyPicOnly: parsed.recencyPicOnly !== undefined ? Boolean(parsed.recencyPicOnly) : true
+            };
+            syncEASAInputsFromState();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      easaSettings.refDate = todayUTC;
+      if (!easaSettings.expiryDate && easaSettings.testDate) {
+        easaSettings.expiryDate = computeEASAExpiryFromTestDate(easaSettings.testDate);
+      }
+      syncEASAInputsFromState();
+      saveEASASettingsToStorage();
+    }
+
+    function saveEASASettingsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_EASA, JSON.stringify(easaSettings));
+        markLocalChangeAndPush();
+      } catch (e) {}
+    }
+
+    function syncEASAInputsFromState() {
+      const scopeEl = document.getElementById('easa-rating-scope');
+      const testEl = document.getElementById('easa-test-date');
+      const expEl = document.getElementById('easa-expiry-date');
+      const refEl = document.getElementById('easa-ref-date');
+      const manRefEl = document.getElementById('easa-manual-refresher');
+      const picOnlyEl = document.getElementById('easa-recency-pic-only');
+
+      if (scopeEl) scopeEl.value = easaSettings.ratingScope;
+      if (testEl) testEl.value = easaSettings.testDate;
+      if (expEl) expEl.value = easaSettings.expiryDate;
+      if (refEl) refEl.value = easaSettings.refDate;
+      if (manRefEl) manRefEl.checked = Boolean(easaSettings.manualRefresher);
+      if (picOnlyEl) picOnlyEl.checked = Boolean(easaSettings.recencyPicOnly);
+    }
+
+    function handleEASATestDateChange() {
+      const testVal = document.getElementById('easa-test-date')?.value || '';
+      easaSettings.testDate = testVal;
+      if (testVal) {
+        const calcExp = computeEASAExpiryFromTestDate(testVal);
+        easaSettings.expiryDate = calcExp;
+        const expEl = document.getElementById('easa-expiry-date');
+        if (expEl) expEl.value = calcExp;
+      }
+      handleEASASettingChange();
+    }
+
+    function recalculateEASAExpiryFromTestDate() {
+      const testVal = document.getElementById('easa-test-date')?.value || easaSettings.testDate;
+      if (!testVal) {
+        showToast('Vul eerst de datum van uw Skill Test of laatste Renewal in.', 'info');
+        return;
+      }
+      const calcExp = computeEASAExpiryFromTestDate(testVal);
+      easaSettings.testDate = testVal;
+      easaSettings.expiryDate = calcExp;
+      const expEl = document.getElementById('easa-expiry-date');
+      if (expEl) expEl.value = calcExp;
+      saveEASASettingsToStorage();
+      renderEASATab();
+      showToast(`Vervaldatum berekend op ${formatDisplayDate(calcExp)} (+24 maanden einde maand conform EASA Part-FCL).`, 'success');
+    }
+
+    function handleEASASettingChange() {
+      easaSettings.ratingScope = document.getElementById('easa-rating-scope')?.value || 'SEP_TMG';
+      easaSettings.testDate = document.getElementById('easa-test-date')?.value || '';
+      easaSettings.expiryDate = document.getElementById('easa-expiry-date')?.value || '';
+      easaSettings.refDate = document.getElementById('easa-ref-date')?.value || new Date().toISOString().split('T')[0];
+      easaSettings.manualRefresher = Boolean(document.getElementById('easa-manual-refresher')?.checked);
+      easaSettings.recencyPicOnly = Boolean(document.getElementById('easa-recency-pic-only')?.checked);
+
+      saveEASASettingsToStorage();
+      renderEASATab();
+    }
+
+    function renderEASATab() {
+      const todayUTC = new Date().toISOString().split('T')[0];
+      const refDate = easaSettings.refDate || todayUTC;
+      const expiryDate = easaSettings.expiryDate || computeEASAExpiryFromTestDate(easaSettings.testDate || '2026-10-27');
+      const scope = easaSettings.ratingScope || 'SEP_TMG';
+
+      const windowStart = shiftISODate(expiryDate, { years: -1, days: 1 });
+      const lpcWindowStart = shiftISODate(expiryDate, { months: -3, days: 1 });
+      const daysUntilExpiry = daysBetweenISO(refDate, expiryDate);
+      const isExpired = daysUntilExpiry < 0;
+
+      const matchesScope = (acClass) => {
+        if (scope === 'SEP_TMG') return acClass === 'SEP' || acClass === 'TMG';
+        return acClass === scope;
+      };
+
+      const windowFlights = flights.filter((f) => {
+        if (!f.date) return false;
+        const acClass = classifyAircraftEASA(f.acType);
+        if (!matchesScope(acClass)) return false;
+        return f.date >= windowStart && f.date <= expiryDate;
+      }).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+      let totalWindowMins = 0;
+      let picWindowMins = 0;
+      let windowLandings = 0;
+      let maxDualFlightMins = 0;
+      let totalDualWindowMins = 0;
+
+      windowFlights.forEach((f) => {
+        const durMins = hhmmToMinutes(f.duration);
+        const picMins = hhmmToMinutes(f.picTime);
+        const dualMins = hhmmToMinutes(f.dualTime);
+        totalWindowMins += durMins;
+        picWindowMins += picMins;
+        windowLandings += Number(f.landings) || 0;
+        totalDualWindowMins += dualMins;
+        if (dualMins > maxDualFlightMins) maxDualFlightMins = dualMins;
+      });
+
+      const reqTotalMins = 12 * 60;
+      const reqPicMins = 6 * 60;
+      const reqLandings = 12;
+      const reqDualMins = 60;
+
+      const remTotalMins = Math.max(0, reqTotalMins - totalWindowMins);
+      const remPicMins = Math.max(0, reqPicMins - picWindowMins);
+      const remLandings = Math.max(0, reqLandings - windowLandings);
+      const hasRefresher = easaSettings.manualRefresher || maxDualFlightMins >= reqDualMins;
+
+      const revalExperienceReady = !isExpired && remTotalMins === 0 && remPicMins === 0 && remLandings === 0 && hasRefresher;
+
+      const recencyStart = shiftISODate(refDate, { days: -90 });
+      const evaluate90DayClass = (targetClass) => {
+        const classFlights = flights.filter((f) => {
+          if (!f.date || f.date < recencyStart || f.date > refDate) return false;
+          if (classifyAircraftEASA(f.acType) !== targetClass) return false;
+          if (easaSettings.recencyPicOnly && hhmmToMinutes(f.picTime) <= 0) return false;
+          return (Number(f.landings) || 0) > 0;
+        }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        let landingsCount = 0;
+        let thirdMostRecentDate = null;
+        for (const f of classFlights) {
+          const lnd = Number(f.landings) || 0;
+          for (let i = 0; i < lnd; i++) {
+            landingsCount += 1;
+            if (landingsCount === 3) {
+              thirdMostRecentDate = f.date;
+            }
+          }
+        }
+
+        const validUntil = thirdMostRecentDate ? shiftISODate(thirdMostRecentDate, { days: 90 }) : null;
+        const daysLeft = validUntil ? daysBetweenISO(refDate, validUntil) : 0;
+
+        return {
+          targetClass,
+          landingsCount,
+          needed: Math.max(0, 3 - landingsCount),
+          isCurrent: landingsCount >= 3,
+          validUntil,
+          daysLeft
+        };
+      };
+
+      const sepRecency = evaluate90DayClass('SEP');
+      const tmgRecency = evaluate90DayClass('TMG');
+
+      const windowLabelEl = document.getElementById('easa-window-label');
+      if (windowLabelEl) {
+        windowLabelEl.textContent = `Referentievenster (12 mnd vóór vervaldatum): ${formatDisplayDate(windowStart)} t/m ${formatDisplayDate(expiryDate)} (nog ${Math.max(0, daysUntilExpiry)} dagen)`;
+      }
+
+      const lpcTextEl = document.getElementById('easa-lpc-window-text');
+      if (lpcTextEl) {
+        lpcTextEl.innerHTML = `Indien u niet aan de 12 uren/landingen komt, kunt u tussen <strong>${escapeHtml(formatDisplayDate(lpcWindowStart))}</strong> en <strong>${escapeHtml(formatDisplayDate(expiryDate))}</strong> (laatste 3 maanden vóór vervaldatum) een Proficiency Check afleggen bij een examinator (FE/CRE) met behoud van de oorspronkelijke vervaldatum.`;
+      }
+
+      const alertBox = document.getElementById('easa-alert-box');
+      if (alertBox) {
+        if (isExpired) {
+          alertBox.className = 'rounded-2xl border-2 border-rose-500/60 bg-rose-500/15 p-4 text-xs sm:text-sm text-rose-200 space-y-1';
+          alertBox.innerHTML = `
+            <div class="font-extrabold text-rose-300 uppercase">⚠ Rating verlopen op ${escapeHtml(formatDisplayDate(expiryDate))} — Renewal vereist (FCL.740(b))</div>
+            <p>Omdat de vervaldatum is verstreken, volstaat verlenging op ervaring niet meer. Volgens EASA Part-FCL FCL.740(b) dient u een beoordeling (assessment) en eventuele opfristraining te volgen (bij ATO/DTO of instructeur indien minder dan 3 jaar verlopen), gevolgd door een <strong>Proficiency Check</strong> met een examinator.</p>
+          `;
+          alertBox.classList.remove('hidden');
+        } else if (daysUntilExpiry <= 90 && !revalExperienceReady) {
+          alertBox.className = 'rounded-2xl border-2 border-amber-400/60 bg-amber-500/15 p-4 text-xs sm:text-sm text-amber-200 space-y-1';
+          alertBox.innerHTML = `
+            <div class="font-extrabold text-amber-300 uppercase">⏳ Vervaldatum binnen ${daysUntilExpiry} dagen (${escapeHtml(formatDisplayDate(expiryDate))})</div>
+            <p>U bevindt zich in het laatste kwartaal vóór vervaldatum. Werk de resterende ervaringseisen af vóór ${escapeHtml(formatDisplayDate(expiryDate))} of plan een Proficiency Check (LPC) in.</p>
+          `;
+          alertBox.classList.remove('hidden');
+        } else {
+          alertBox.classList.add('hidden');
+        }
+      }
+
+      const revalBadge = document.getElementById('easa-reval-badge');
+      const overallBadge = document.getElementById('easa-overall-badge');
+      const navBadge = document.getElementById('easa-nav-badge');
+
+      if (isExpired) {
+        if (revalBadge) {
+          revalBadge.textContent = 'VERLOPEN (RENEWAL)';
+          revalBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        }
+        if (overallBadge) {
+          overallBadge.textContent = 'RENEWAL VEREIST';
+          overallBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        }
+        if (navBadge) {
+          navBadge.textContent = 'RENEWAL';
+          navBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/40 font-semibold';
+        }
+      } else if (revalExperienceReady) {
+        if (revalBadge) {
+          revalBadge.textContent = 'VOLDAAN OP ERVARING';
+          revalBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        }
+        if (overallBadge) {
+          overallBadge.textContent = `GELDIG T/M ${formatDisplayDate(expiryDate)} • REVALIDATIE VOLDAAN`;
+          overallBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        }
+        if (navBadge) {
+          navBadge.textContent = 'OK';
+          navBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-semibold';
+        }
+      } else {
+        if (revalBadge) {
+          revalBadge.textContent = 'NOG TE VOLDOEN';
+          revalBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+        }
+        if (overallBadge) {
+          overallBadge.textContent = `GELDIG T/M ${formatDisplayDate(expiryDate)} (${daysUntilExpiry} DGN)`;
+          overallBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-sky-500/20 text-[#38bdf8] border border-sky-400/40';
+        }
+        if (navBadge) {
+          navBadge.textContent = `${daysUntilExpiry}d`;
+          navBadge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40 font-semibold tabular-nums';
+        }
+      }
+
+      const reqListEl = document.getElementById('easa-requirements-list');
+      if (reqListEl) {
+        const items = [
+          {
+            title: 'Totale vliegtijd in de klasse (min. 12:00 u)',
+            currentText: `${minutesToHHMM(totalWindowMins)} u`,
+            targetText: '12:00 u',
+            remainingText: remTotalMins === 0 ? 'Voldaan ✓' : `Nog ${minutesToHHMM(remTotalMins)} u nodig`,
+            pct: Math.min(100, Math.round((totalWindowMins / reqTotalMins) * 100)),
+            done: remTotalMins === 0
+          },
+          {
+            title: 'Vliegtijd als gezagvoerder / PIC (min. 06:00 u)',
+            currentText: `${minutesToHHMM(picWindowMins)} u`,
+            targetText: '06:00 u',
+            remainingText: remPicMins === 0 ? 'Voldaan ✓' : `Nog ${minutesToHHMM(remPicMins)} u PIC nodig`,
+            pct: Math.min(100, Math.round((picWindowMins / reqPicMins) * 100)),
+            done: remPicMins === 0
+          },
+          {
+            title: 'Starten en landingen (min. 12)',
+            currentText: `${windowLandings} landingen`,
+            targetText: '12 landingen',
+            remainingText: remLandings === 0 ? 'Voldaan ✓' : `Nog ${remLandings} landingen nodig`,
+            pct: Math.min(100, Math.round((windowLandings / reqLandings) * 100)),
+            done: remLandings === 0
+          },
+          {
+            title: 'Opfrisvlucht met FI of CRI (min. 01:00 u in 1 vlucht)',
+            currentText: easaSettings.manualRefresher
+              ? 'Handmatig bevestigd / vrijstelling'
+              : `Langste DUAL-vlucht in venster: ${minutesToHHMM(maxDualFlightMins)} u`,
+            targetText: '01:00 u DUAL',
+            remainingText: hasRefresher ? 'Voldaan ✓' : 'Nog 1 instructievlucht van min. 01:00 u nodig',
+            pct: hasRefresher ? 100 : Math.min(100, Math.round((maxDualFlightMins / reqDualMins) * 100)),
+            done: hasRefresher
+          }
+        ];
+
+        reqListEl.innerHTML = items.map((item) => `
+          <div class="p-3.5 rounded-xl border ${item.done ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-[#334155] bg-[#0b1220]'} space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+              <span class="font-bold text-[#f8fafc]">${escapeHtml(item.title)}</span>
+              <span class="font-mono font-bold ${item.done ? 'text-emerald-300' : 'text-amber-300'}">${escapeHtml(item.remainingText)}</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[#1e293b] overflow-hidden border border-[#334155]">
+              <div class="h-full transition-all duration-300 ${item.done ? 'bg-emerald-400' : 'bg-[#38bdf8]'}" style="width: ${item.pct}%"></div>
+            </div>
+            <div class="flex justify-between text-[11px] font-mono text-[#94a3b8]">
+              <span>Behaald in venster: <strong class="text-[#f8fafc]">${escapeHtml(item.currentText)}</strong></span>
+              <span>Eis: ${escapeHtml(item.targetText)} (${item.pct}%)</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const recencyBadge = document.getElementById('easa-90d-badge');
+      const recencyCards = document.getElementById('easa-90d-cards');
+      const primaryRecency = scope === 'TMG' ? tmgRecency : sepRecency;
+
+      if (recencyBadge) {
+        if (primaryRecency.isCurrent) {
+          recencyBadge.textContent = `${primaryRecency.targetClass} CURRENT`;
+          recencyBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        } else {
+          recencyBadge.textContent = `${primaryRecency.targetClass}: NOG ${primaryRecency.needed} LANDING(EN)`;
+          recencyBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+        }
+      }
+
+      if (recencyCards) {
+        const classesToRender = scope === 'SEP_TMG' ? [sepRecency, tmgRecency] : [primaryRecency];
+        recencyCards.innerHTML = classesToRender.map((rec) => {
+          const label = rec.targetClass === 'SEP' ? 'SEP (Land) — C152, DR400, PS28' : 'TMG — Falke SF25C';
+          return `
+            <div class="p-3.5 rounded-xl border ${rec.isCurrent ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-amber-400/40 bg-[#0b1220]'} space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-bold text-[#f8fafc]">${escapeHtml(label)}</span>
+                <span class="text-xs font-mono font-extrabold ${rec.isCurrent ? 'text-emerald-300' : 'text-amber-300'}">
+                  ${rec.landingsCount} / 3 landingen
+                </span>
+              </div>
+              <div class="text-xs text-slate-300">
+                ${rec.isCurrent
+                  ? `Passagiers meenemen toegestaan t/m <strong class="text-emerald-300 font-mono">${escapeHtml(formatDisplayDate(rec.validUntil))}</strong> (nog ${rec.daysLeft} dagen).`
+                  : `U heeft nog <strong class="text-amber-300">${rec.needed} solo/PIC landing(en)</strong> nodig zonder passagiers voordat u passagiers mag vervoeren.`}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const countEl = document.getElementById('easa-window-flights-count');
+      if (countEl) countEl.textContent = `${windowFlights.length} vluchten`;
+
+      const tbody = document.getElementById('easa-flights-tbody');
+      if (tbody) {
+        if (windowFlights.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="8" class="py-6 px-4 text-center text-[#94a3b8]">
+                Geen vluchten gevonden in het 12-maanden revalidatievenster (${escapeHtml(formatDisplayDate(windowStart))} t/m ${escapeHtml(formatDisplayDate(expiryDate))}).
+              </td>
+            </tr>
+          `;
+        } else {
+          tbody.innerHTML = [...windowFlights].reverse().map((f) => {
+            const acClass = classifyAircraftEASA(f.acType);
+            const dualMins = hhmmToMinutes(f.dualTime);
+            const isQualifyingDual = dualMins >= 60;
+            return `
+              <tr class="hover:bg-[#1e293b]/70">
+                <td class="py-2 px-3 font-medium">${escapeHtml(formatDisplayDate(f.date))}</td>
+                <td class="py-2 px-3 font-mono text-xs text-slate-300">${escapeHtml(f.depPlace || '-')}→${escapeHtml(f.arrPlace || '-')}</td>
+                <td class="py-2 px-3 font-mono text-xs font-bold">${escapeHtml(f.acType || '')} <span class="font-normal text-[#94a3b8]">${escapeHtml(f.acReg || '')}</span></td>
+                <td class="py-2 px-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-[#38bdf8] border border-sky-400/30">${acClass}</span></td>
+                <td class="py-2 px-3 text-right font-mono font-bold">${escapeHtml(f.duration || '00:00')}</td>
+                <td class="py-2 px-3 text-right font-mono text-[#38bdf8]">${escapeHtml(f.picTime || '—')}</td>
+                <td class="py-2 px-3 text-right font-mono ${isQualifyingDual ? 'text-emerald-400 font-bold' : 'text-slate-300'}">${escapeHtml(f.dualTime || '—')}${isQualifyingDual ? ' ✓' : ''}</td>
+                <td class="py-2 px-3 text-center font-mono">${Number(f.landings) || 0}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+    }
+  </script>
+</body>
+</html>
