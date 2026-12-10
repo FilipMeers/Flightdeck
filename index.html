@@ -35,7 +35,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Voorkomt dat invulvelden in iOS/iPadOS Safari buiten hun grid-kolom duwen bij 90° rotatie */
     input, select, textarea {
       min-width: 0 !important;
       max-width: 100% !important;
@@ -43,7 +42,6 @@
       box-sizing: border-box;
     }
 
-    /* Fix voor brede native date/time pickers + voorkomt auto-zoom op iPhone (min. 16px) */
     input[type="date"],
     input[type="time"],
     input[type="number"],
@@ -71,7 +69,6 @@
       }
     }
 
-    /* Zorg dat grid- en flex-kinderen altijd mogen krimpen */
     .grid > div,
     .flex > div {
       min-width: 0;
@@ -96,7 +93,7 @@
 </head>
 <body class="bg-[#0f172a] text-[#f8fafc] min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
 
-  <!-- Bovenste balk met titel, live UTC-klok en hoofdtabbladen -->
+  <!-- Bovenste balk met titel, cloud-status, live UTC-klok en hoofdtabbladen -->
   <header class="bg-[#0b1220] text-[#f8fafc] sticky top-0 z-30 shadow-lg border-b border-[#334155] no-print">
     <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -109,11 +106,25 @@
         </div>
       </div>
 
-      <!-- Live UTC-klok in de header -->
-      <div class="flex items-center gap-2 bg-[#1e293b] border border-[#334155] px-3 py-1.5 rounded-xl text-xs sm:text-sm shrink-0">
-        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span class="text-[#94a3b8] font-medium">Actuele UTC:</span>
-        <span id="header-utc-clock" class="font-mono font-bold text-[#38bdf8] tabular-nums">--:--:-- UTC</span>
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Cloud-sync statusknop -->
+        <button
+          type="button"
+          id="cloud-sync-badge"
+          onclick="syncFromCloud(true)"
+          title="Tik om handmatig met de cloud te synchroniseren"
+          class="flex items-center gap-1.5 bg-[#1e293b] hover:bg-slate-700 border border-[#334155] px-2.5 py-1.5 rounded-xl text-xs font-semibold text-[#94a3b8] transition cursor-pointer"
+        >
+          <span id="cloud-sync-dot" class="inline-block w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="cloud-sync-text">Cloud: lokaal</span>
+        </button>
+
+        <!-- Live UTC-klok in de header -->
+        <div class="flex items-center gap-2 bg-[#1e293b] border border-[#334155] px-3 py-1.5 rounded-xl text-xs sm:text-sm">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-[#94a3b8] font-medium">Actuele UTC:</span>
+          <span id="header-utc-clock" class="font-mono font-bold text-[#38bdf8] tabular-nums">--:--:-- UTC</span>
+        </div>
       </div>
     </div>
 
@@ -166,7 +177,6 @@
     </nav>
   </header>
 
-  <!-- Meldingenbanner (vervangt alert/confirm) -->
   <div id="toast-banner" class="max-w-6xl mx-auto px-4 mt-3 hidden no-print"></div>
 
   <main class="max-w-6xl mx-auto px-4 py-6 space-y-6 no-print">
@@ -200,7 +210,6 @@
           </div>
         </div>
 
-        <!-- Keuze vliegtuigtype W&B -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
           <button
             type="button"
@@ -222,7 +231,6 @@
           </button>
         </div>
 
-        <!-- Vluchtgegevens voor Loadsheet & overdracht naar Tab 2 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 mb-4">
           <div class="min-w-0">
             <label for="wb-reg" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Registratie</label>
@@ -246,7 +254,6 @@
           </div>
         </div>
 
-        <!-- Belading & Brandstof -->
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4 mb-4">
           <div class="min-w-0">
             <label for="wb-w-pilot" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Piloot (kg)</label>
@@ -287,7 +294,6 @@
 
         <div id="wb-warnings" class="space-y-2 mb-4"></div>
 
-        <!-- Tabel & CG-diagram -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div class="lg:col-span-6 overflow-x-auto border border-[#334155] rounded-xl bg-[#0b1220]">
             <table class="w-full text-xs sm:text-sm text-left border-collapse tabular-nums">
@@ -317,8 +323,6 @@
 
     <!-- ==================== TABBLAD 2: VLUCHT & HOBBS ==================== -->
     <section id="view-flight" class="hidden space-y-6">
-
-      <!-- Actieve vlucht banner wanneer een vlucht gestart is -->
       <div id="active-flight-card" class="hidden bg-amber-500/15 border-2 border-amber-400/70 rounded-2xl p-4 sm:p-5 shadow-lg">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
@@ -339,7 +343,6 @@
         </div>
       </div>
 
-      <!-- Hoofdkaart Vlucht & Hobbs registratie -->
       <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[#334155]">
           <div class="min-w-0">
@@ -360,7 +363,6 @@
           </div>
         </div>
 
-        <!-- Rij 1: Datum, Toestel, Registratie, Vertrek & Aankomst plaats -->
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 mb-5">
           <div class="min-w-0">
             <label for="flight-date" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Datum (UTC)</label>
@@ -384,7 +386,6 @@
           </div>
         </div>
 
-        <!-- Rij 2: UTC Start/Eind & Hobbs Start/Eind -->
         <div class="bg-[#0b1220] border border-[#334155] rounded-2xl p-4 sm:p-5 mb-5">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 items-end">
             <div class="min-w-0">
@@ -420,7 +421,6 @@
           </div>
         </div>
 
-        <!-- Rij 3: Piloot, Rol (PIC/DUAL), Landingen, Opmerkingen -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
           <div class="min-w-0">
             <label for="flight-pic-name" class="block text-xs font-semibold uppercase text-[#94a3b8] mb-1 truncate">Naam(en) PIC / Instructeur</label>
@@ -443,7 +443,6 @@
           </div>
         </div>
 
-        <!-- Samenvatting PIC/DUAL & Opslaan knop -->
         <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#334155]">
           <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-[#94a3b8] tabular-nums">
             <span>PIC tijd: <strong id="preview-pic-time" class="font-mono text-[#38bdf8]">00:00</strong></span>
@@ -465,8 +464,6 @@
 
     <!-- ==================== TABBLAD 3: VLUCHTREGISTER ==================== -->
     <section id="view-logbook" class="hidden space-y-6">
-
-      <!-- Samenvattingskaarten -->
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         <div class="bg-[#1e293b] rounded-2xl border border-[#334155] p-4 shadow-md">
           <div class="text-xs font-semibold uppercase text-[#94a3b8]">Totale vliegtijd</div>
@@ -490,7 +487,6 @@
         </div>
       </div>
 
-      <!-- Tabel Vluchtregister (zonder Hobbs-stand) -->
       <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-[#334155]">
           <div>
@@ -557,8 +553,6 @@
 
     <!-- ==================== TABBLAD 4: OPENSTAANDE FACTUUR ==================== -->
     <section id="view-invoice" class="hidden space-y-6">
-
-      <!-- Overzichtskaarten Openstaande Factuur -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-[#1e293b] rounded-2xl border-2 border-amber-400/60 p-4 shadow-md">
           <div class="text-xs font-semibold uppercase text-amber-300">Openstaand factuurbedrag</div>
@@ -582,7 +576,6 @@
         </div>
       </div>
 
-      <!-- Minutenprijzen per vliegtuigtype -->
       <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#334155]">
           <div>
@@ -618,7 +611,6 @@
         <div id="aircraft-rates-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
 
-      <!-- Overzicht openstaande (en betaalde) vluchten op de factuur -->
       <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#334155]">
           <div>
@@ -653,8 +645,6 @@
 
     <!-- ==================== TABBLAD 5: EASA GELDIGHEID & RECENCY ==================== -->
     <section id="view-easa" class="hidden space-y-6">
-
-      <!-- Instellingen Skill Test / Laatste Renewal -->
       <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#334155]">
           <div class="min-w-0">
@@ -708,13 +698,9 @@
         </div>
       </div>
 
-      <!-- Statusmelding indien vervaldatum verstreken is of bijna vervalt -->
       <div id="easa-alert-box" class="hidden"></div>
 
-      <!-- 2 Hoofdkolommen: FCL.740.A Revalidation (12 mnd voor vervaldatum) & FCL.060 90-dagen Recency -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-        <!-- Kolom 1: FCL.740.A Revalidation by Experience -->
         <div class="lg:col-span-7 bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[#334155]">
             <div>
@@ -734,7 +720,6 @@
           </div>
         </div>
 
-        <!-- Kolom 2: FCL.060 90-dagen Passagiersregel -->
         <div class="lg:col-span-5 bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[#334155]">
             <div>
@@ -742,7 +727,7 @@
               <p id="easa-90d-window-label" class="text-xs text-[#94a3b8] mt-0.5">90-dagen regel: min. 3 starten &amp; landingen in de afgelopen 90 dagen</p>
             </div>
             <span id="easa-90d-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-              CURRENCT
+              CURRENT
             </span>
           </div>
 
@@ -755,7 +740,6 @@
         </div>
       </div>
 
-      <!-- Meegetelde vluchten binnen het 12-maanden revalidatievenster -->
       <div class="bg-[#1e293b] rounded-2xl shadow-lg border border-[#334155] p-4 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#334155]">
           <div>
@@ -786,10 +770,8 @@
     </section>
   </main>
 
-  <!-- Afdrukbare A4 Loadsheet container (zichtbaar bij printen) -->
   <div id="print-loadsheet-area" class="hidden p-8 text-slate-900 bg-white"></div>
 
-  <!-- Bewerkingsmodal voor het wijzigen van een vlucht in het Vluchtregister -->
   <div id="edit-flight-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-[2px] p-4 no-print overflow-y-auto">
     <div class="bg-[#1e293b] rounded-2xl shadow-2xl border border-[#334155] max-w-xl w-full p-5 sm:p-6 space-y-4 my-auto text-[#f8fafc]">
       <div class="flex items-center justify-between border-b border-[#334155] pb-3">
@@ -879,7 +861,6 @@
     </div>
   </div>
 
-  <!-- Datalist met veelgebruikte ICAO-codes -->
   <datalist id="icao-list">
     <option value="EBWE">Weelde</option>
     <option value="EBAW">Antwerpen</option>
@@ -894,7 +875,6 @@
     <option value="EHBK">Maastricht Aachen</option>
   </datalist>
 
-  <!-- Datalist met veelgebruikte vliegtuigtypes -->
   <datalist id="aircraft-type-list">
     <option value="DR400">Robin DR400/180</option>
     <option value="SF25C">Falke SF25C (TMG)</option>
@@ -904,13 +884,15 @@
   </datalist>
 
   <script>
-    // =========================================================================
-    // CONFIGURATIE & STANDAARDDATA
-    // =========================================================================
     const STORAGE_KEY_FLIGHTS = 'flightdeck_nl_flights_v5';
     const STORAGE_KEY_ACTIVE = 'flightdeck_nl_active_flight_v1';
     const STORAGE_KEY_RATES = 'flightdeck_nl_aircraft_rates_v1';
     const STORAGE_KEY_EASA = 'flightdeck_nl_easa_settings_v1';
+    const STORAGE_KEY_UPDATED_AT = 'flightdeck_nl_updated_at_v1';
+
+    // VUL HIER UW EIGEN FIREBASE REALTIME DATABASE GEGEVENS IN:
+    const FIREBASE_DB_URL = 'https://JOUW-PROJECT-default-rtdb.europe-west1.firebasedatabase.app';
+    const FIREBASE_SECRET_PATH = 'GEHEIME_SLEUTEL_HIER';
 
     const DEFAULT_AIRCRAFT_RATES = {
       PS28: 2.50,
@@ -1073,10 +1055,9 @@
     };
     let latestWBResult = null;
     let toastTimeout = null;
+    let isApplyingCloudData = false;
+    let cloudPushTimer = null;
 
-    // =========================================================================
-    // INITIALISATIE & TABBLADNAVIGATIE
-    // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       try {
         const todayUTC = new Date().toISOString().split('T')[0];
@@ -1097,9 +1078,16 @@
         renderInvoiceTab();
         renderEASATab();
 
+        syncFromCloud(false);
         setInterval(updateUTCClockAndStartTime, 1000);
       } catch (err) {
         showToast('Initialisatiefout: ' + err.message, 'error');
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        syncFromCloud(false);
       }
     });
 
@@ -1180,9 +1168,169 @@
         .replace(/'/g, '&#39;');
     }
 
-    // =========================================================================
-    // TIJD- EN HOBBS-BEREKENINGEN (UTC)
-    // =========================================================================
+    function setCloudStatusUI(state, label) {
+      const dot = document.getElementById('cloud-sync-dot');
+      const text = document.getElementById('cloud-sync-text');
+      if (!dot || !text) return;
+      text.textContent = label;
+      if (state === 'ok') {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400';
+      } else if (state === 'syncing') {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-sky-400 animate-pulse';
+      } else if (state === 'error') {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-rose-400';
+      } else {
+        dot.className = 'inline-block w-2 h-2 rounded-full bg-slate-400';
+      }
+    }
+
+    function isCloudConfigured() {
+      return (
+        typeof FIREBASE_DB_URL === 'string' &&
+        FIREBASE_DB_URL.startsWith('https://') &&
+        !FIREBASE_DB_URL.includes('JOUW-PROJECT') &&
+        typeof FIREBASE_SECRET_PATH === 'string' &&
+        FIREBASE_SECRET_PATH.trim().length > 0 &&
+        FIREBASE_SECRET_PATH !== 'GEHEIME_SLEUTEL_HIER'
+      );
+    }
+
+    function getCloudEndpoint() {
+      const base = FIREBASE_DB_URL.replace(/\/+$/, '');
+      return `${base}/flightdeck/${encodeURIComponent(FIREBASE_SECRET_PATH.trim())}.json`;
+    }
+
+    function getLocalUpdatedAt() {
+      return Number(localStorage.getItem(STORAGE_KEY_UPDATED_AT) || 0);
+    }
+
+    function setLocalUpdatedAt(timestamp) {
+      localStorage.setItem(STORAGE_KEY_UPDATED_AT, String(timestamp));
+    }
+
+    function markLocalChangeAndPush() {
+      if (isApplyingCloudData) return;
+      const nowTs = Date.now();
+      setLocalUpdatedAt(nowTs);
+
+      if (!isCloudConfigured()) {
+        setCloudStatusUI('idle', 'Cloud: niet ingesteld');
+        return;
+      }
+
+      setCloudStatusUI('syncing', 'Cloud: opslaan...');
+      if (cloudPushTimer) clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => {
+        pushStateToCloud(nowTs);
+      }, 400);
+    }
+
+    async function pushStateToCloud(timestamp = Date.now()) {
+      if (!isCloudConfigured()) return;
+      try {
+        setCloudStatusUI('syncing', 'Cloud: opslaan...');
+        const payload = {
+          updatedAt: timestamp,
+          flights,
+          aircraftRates,
+          easaSettings
+        };
+        const res = await fetch(getCloudEndpoint(), {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        setCloudStatusUI('ok', 'Cloud: gesynct');
+      } catch (err) {
+        setCloudStatusUI('error', 'Cloud: fout');
+        showToast('Cloud-sync mislukt (lokaal wel opgeslagen): ' + err.message, 'error');
+      }
+    }
+
+    async function syncFromCloud(showFeedback = false) {
+      if (!isCloudConfigured()) {
+        setCloudStatusUI('idle', 'Cloud: niet ingesteld');
+        if (showFeedback) {
+          showToast('Vul eerst FIREBASE_DB_URL en FIREBASE_SECRET_PATH in index.html in.', 'info');
+        }
+        return;
+      }
+
+      try {
+        setCloudStatusUI('syncing', 'Cloud: laden...');
+        const res = await fetch(getCloudEndpoint(), { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const cloudData = await res.json();
+        const localTs = getLocalUpdatedAt();
+
+        if (!cloudData || typeof cloudData !== 'object') {
+          if (localTs > 0) {
+            await pushStateToCloud(localTs);
+          } else {
+            const initTs = Date.now();
+            setLocalUpdatedAt(initTs);
+            await pushStateToCloud(initTs);
+          }
+          setCloudStatusUI('ok', 'Cloud: gesynct');
+          return;
+        }
+
+        const cloudTs = Number(cloudData.updatedAt) || 0;
+
+        if (cloudTs > localTs) {
+          isApplyingCloudData = true;
+
+          if (Array.isArray(cloudData.flights)) {
+            flights = cloudData.flights;
+            localStorage.setItem(STORAGE_KEY_FLIGHTS, JSON.stringify(flights));
+          }
+          if (cloudData.aircraftRates && typeof cloudData.aircraftRates === 'object') {
+            aircraftRates = { ...DEFAULT_AIRCRAFT_RATES, ...cloudData.aircraftRates };
+            localStorage.setItem(STORAGE_KEY_RATES, JSON.stringify(aircraftRates));
+          }
+          if (cloudData.easaSettings && typeof cloudData.easaSettings === 'object') {
+            const todayUTC = new Date().toISOString().split('T')[0];
+            easaSettings = {
+              ...easaSettings,
+              ...cloudData.easaSettings,
+              refDate: cloudData.easaSettings.refDate || todayUTC
+            };
+            localStorage.setItem(STORAGE_KEY_EASA, JSON.stringify(easaSettings));
+            syncEASAInputsFromState();
+          }
+
+          setLocalUpdatedAt(cloudTs);
+          renderLogbook();
+          renderInvoiceTab();
+          renderEASATab();
+          isApplyingCloudData = false;
+
+          setCloudStatusUI('ok', 'Cloud: gesynct');
+          if (showFeedback) {
+            showToast('Nieuwste gegevens opgehaald uit de cloud.', 'success');
+          }
+        } else if (localTs > cloudTs) {
+          await pushStateToCloud(localTs);
+          if (showFeedback) {
+            showToast('Lokale wijzigingen naar de cloud verzonden.', 'success');
+          }
+        } else {
+          setCloudStatusUI('ok', 'Cloud: gesynct');
+          if (showFeedback) {
+            showToast('Gegevens zijn al actueel met de cloud.', 'info');
+          }
+        }
+      } catch (err) {
+        isApplyingCloudData = false;
+        setCloudStatusUI('error', 'Cloud: fout');
+        if (showFeedback) {
+          showToast('Kon cloud niet bereiken: ' + err.message, 'error');
+        }
+      }
+    }
+
     function getCurrentUTCHM() {
       const now = new Date();
       const hh = String(now.getUTCHours()).padStart(2, '0');
@@ -1510,9 +1658,6 @@
       showToast(`Vlucht ${acReg} (${duration} UTC) opgeslagen in het Vluchtregister.`, 'success');
     }
 
-    // =========================================================================
-    // WEIGHT & BALANCE + CG ENVELOPPE (DR400 & SF25C) + A4 LOADSHEET
-    // =========================================================================
     function selectWBAircraft(typeKey) {
       if (!AIRCRAFT_WB_SPECS[typeKey]) return;
       selectedWBAircraft = typeKey;
@@ -2017,9 +2162,6 @@
       }, 600);
     }
 
-    // =========================================================================
-    // VLUCHTREGISTER: OPSLAG, WEERGAVE, WIJZIGEN, VERWIJDEREN & EXPORT/IMPORT
-    // =========================================================================
     function loadFlightsFromStorage() {
       try {
         localStorage.removeItem('flightdeck_nl_flights_v1');
@@ -2042,6 +2184,7 @@
     function saveFlightsToStorage() {
       try {
         localStorage.setItem(STORAGE_KEY_FLIGHTS, JSON.stringify(flights));
+        markLocalChangeAndPush();
       } catch (e) {
         showToast('Kon vluchtregister niet lokaal opslaan.', 'error');
       }
@@ -2395,9 +2538,6 @@
       reader.readAsText(file);
     }
 
-    // =========================================================================
-    // TABBLAD 4: OPENSTAANDE FACTUUR & MINUTENPRIJZEN PER TOESTELTYPE
-    // =========================================================================
     function loadRatesFromStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_RATES);
@@ -2416,6 +2556,7 @@
     function saveRatesToStorage() {
       try {
         localStorage.setItem(STORAGE_KEY_RATES, JSON.stringify(aircraftRates));
+        markLocalChangeAndPush();
       } catch (e) {}
     }
 
@@ -2607,13 +2748,9 @@
       }).join('');
     }
 
-    // =========================================================================
-    // TABBLAD 5: EASA PART-FCL GELDIGHEID (FCL.740.A) & RECENCY (FCL.060)
-    // =========================================================================
     function computeEASAExpiryFromTestDate(testDateISO) {
       if (!testDateISO || !/^\d{4}-\d{2}-\d{2}$/.test(testDateISO)) return '';
       const [y, m] = testDateISO.split('-').map(Number);
-      // EASA Part-FCL: SEP/TMG class rating is geldig tot het einde van de maand 24 maanden na de maand van de test/renewal
       const targetYear = y + 2;
       const lastDay = new Date(Date.UTC(targetYear, m, 0)).getUTCDate();
       return `${targetYear}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
@@ -2672,6 +2809,7 @@
     function saveEASASettingsToStorage() {
       try {
         localStorage.setItem(STORAGE_KEY_EASA, JSON.stringify(easaSettings));
+        markLocalChangeAndPush();
       } catch (e) {}
     }
 
@@ -2737,13 +2875,11 @@
       const expiryDate = easaSettings.expiryDate || computeEASAExpiryFromTestDate(easaSettings.testDate || '2026-10-27');
       const scope = easaSettings.ratingScope || 'SEP_TMG';
 
-      // 12-maanden revalidatievenster vóór vervaldatum: (vervaldatum - 1 jaar + 1 dag) t/m vervaldatum
       const windowStart = shiftISODate(expiryDate, { years: -1, days: 1 });
       const lpcWindowStart = shiftISODate(expiryDate, { months: -3, days: 1 });
       const daysUntilExpiry = daysBetweenISO(refDate, expiryDate);
       const isExpired = daysUntilExpiry < 0;
 
-      // Filter vluchten op ratingScope (SEP, TMG, of gecombineerd) en 12-maanden venster
       const matchesScope = (acClass) => {
         if (scope === 'SEP_TMG') return acClass === 'SEP' || acClass === 'TMG';
         return acClass === scope;
@@ -2773,10 +2909,10 @@
         if (dualMins > maxDualFlightMins) maxDualFlightMins = dualMins;
       });
 
-      const reqTotalMins = 12 * 60; // 720 min
-      const reqPicMins = 6 * 60;    // 360 min
+      const reqTotalMins = 12 * 60;
+      const reqPicMins = 6 * 60;
       const reqLandings = 12;
-      const reqDualMins = 60;       // 1 uur opfrisvlucht met FI/CRI
+      const reqDualMins = 60;
 
       const remTotalMins = Math.max(0, reqTotalMins - totalWindowMins);
       const remPicMins = Math.max(0, reqPicMins - picWindowMins);
@@ -2785,7 +2921,6 @@
 
       const revalExperienceReady = !isExpired && remTotalMins === 0 && remPicMins === 0 && remLandings === 0 && hasRefresher;
 
-      // 90-dagen recency berekening (FCL.060(b)(1))
       const recencyStart = shiftISODate(refDate, { days: -90 });
       const evaluate90DayClass = (targetClass) => {
         const classFlights = flights.filter((f) => {
@@ -2823,7 +2958,6 @@
       const sepRecency = evaluate90DayClass('SEP');
       const tmgRecency = evaluate90DayClass('TMG');
 
-      // Update labels & badges
       const windowLabelEl = document.getElementById('easa-window-label');
       if (windowLabelEl) {
         windowLabelEl.textContent = `Referentievenster (12 mnd vóór vervaldatum): ${formatDisplayDate(windowStart)} t/m ${formatDisplayDate(expiryDate)} (nog ${Math.max(0, daysUntilExpiry)} dagen)`;
@@ -2840,7 +2974,7 @@
           alertBox.className = 'rounded-2xl border-2 border-rose-500/60 bg-rose-500/15 p-4 text-xs sm:text-sm text-rose-200 space-y-1';
           alertBox.innerHTML = `
             <div class="font-extrabold text-rose-300 uppercase">⚠ Rating verlopen op ${escapeHtml(formatDisplayDate(expiryDate))} — Renewal vereist (FCL.740(b))</div>
-            <p>Omdat de vervaldatum is verstreken, volstaat verlenging op ervaring niet meer. Volgens EASA Part-FCL FCL.740(b) dient u een beoordeling (assessment) en eventuele opfristraining te volgen (bij ATO/DTO of instructeur indien &lt; 3 jaar verlopen), gevolgd door een <strong>Proficiency Check</strong> met een examinator.</p>
+            <p>Omdat de vervaldatum is verstreken, volstaat verlenging op ervaring niet meer. Volgens EASA Part-FCL FCL.740(b) dient u een beoordeling (assessment) en eventuele opfristraining te volgen (bij ATO/DTO of instructeur indien minder dan 3 jaar verlopen), gevolgd door een <strong>Proficiency Check</strong> met een examinator.</p>
           `;
           alertBox.classList.remove('hidden');
         } else if (daysUntilExpiry <= 90 && !revalExperienceReady) {
@@ -2900,7 +3034,6 @@
         }
       }
 
-      // Render progress bars voor de 4 eisen van FCL.740.A(b)(1)(ii)
       const reqListEl = document.getElementById('easa-requirements-list');
       if (reqListEl) {
         const items = [
@@ -2957,7 +3090,6 @@
         `).join('');
       }
 
-      // Render 90-dagen recency kaarten
       const recencyBadge = document.getElementById('easa-90d-badge');
       const recencyCards = document.getElementById('easa-90d-cards');
       const primaryRecency = scope === 'TMG' ? tmgRecency : sepRecency;
@@ -2994,7 +3126,6 @@
         }).join('');
       }
 
-      // Render tabel met meegetelde vluchten in het 12-maanden revalidatievenster
       const countEl = document.getElementById('easa-window-flights-count');
       if (countEl) countEl.textContent = `${windowFlights.length} vluchten`;
 
